@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#d6cdbd">
+<meta name="theme-color" content="#eef0dc">
 <title>Loyers</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -11,9 +11,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
-  --bg:#d6cdbd; --kart:#dcd4c7; --yazi:#1c1c1a; --gri:#696153; --acik:#9c907c; --cizgi:#c2b6a0;
-  --tur:#9a5a2c; --turA:#d3c3b1; --mavi:#34536e; --maviA:#c8c5bc;
-  --kir:#8c3a31; --kirA:#d2c0b4; --yes:#35614a; --yesA:#c5c4b6; --sar:#7d5a17; --sarA:#cfc3ae;
+  --bg:#eef0dc; --kart:#e4e6d3; --yazi:#2b3020; --gri:#5a5e4d; --acik:#9c9f8d; --cizgi:#cdcfbc;
+  --tur:#8f5a1e; --turA:#e9e2c9; --mavi:#2f5f6e; --maviA:#d9e2d3;
+  --kir:#9c4628; --kirA:#e9dcc7; --yes:#3d6620; --yesA:#ced7ba; --sar:#86600f; --sarA:#e9e4c9;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--yazi);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
@@ -22,25 +22,25 @@ button,input,select,textarea{font:inherit;color:inherit}
 .r{font-variant-numeric:tabular-nums}
 
 .ust{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0 14px}
-.sekmeler{display:flex;background:#c9bda8;border-radius:12px;padding:3px;gap:2px}
+.sekmeler{display:flex;background:#cdcfbc;border-radius:12px;padding:3px;gap:2px}
 .sekmeler a{padding:7px 16px;border-radius:9px;font-weight:700;font-size:17px;color:var(--gri);text-decoration:none}
-.sekmeler a.aktif{background:var(--kart);color:var(--yazi);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sekmeler a.aktif{background:var(--kart);color:var(--yazi);box-shadow:0 1px 3px rgba(43,48,32,.08)}
 .bosluk{flex:1}
 .ust select{border:1px solid var(--cizgi);background:var(--kart);border-radius:20px;padding:7px 12px;font-size:14px}
 .durum{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gri);white-space:nowrap}
 .nokta{width:8px;height:8px;border-radius:50%;background:var(--acik)}
-.nokta.ok{background:#35614a} .nokta.bekle{background:#a07a2a} .nokta.hata{background:var(--kir)}
+.nokta.ok{background:#3d6620} .nokta.bekle{background:#86600f} .nokta.hata{background:var(--kir)}
 .pin input{text-align:center;letter-spacing:.3em;font-size:24px}
 
 /* resume */
 .ozet{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
 .okart{background:var(--kart);border-radius:20px;padding:18px 20px;border:2px solid var(--cizgi)}
-.okart.ana{border-color:#a2ac9b;background:linear-gradient(0deg,var(--yesA),var(--kart));display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.okart.ana{border-color:#a9b797;background:linear-gradient(0deg,var(--yesA),var(--kart));display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .okart .etk{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--gri);text-transform:uppercase}
 .okart .buyuk{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .okart.ana .buyuk{color:var(--yes)}
 .okart .alt{font-size:13px;color:var(--gri)}
-.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--yazi);color:#dcd4c7}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:#666f24;color:#eef0dc}
 .btn.yes{background:var(--yes)} .btn.mavi{background:var(--mavi)}
 .btn.ince{background:var(--kart);color:var(--yazi);border:1px solid var(--cizgi);font-weight:600}
 .btn.sil{background:var(--kirA);color:var(--kir)}
@@ -53,7 +53,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .izgara{background:var(--kart);border-radius:18px;overflow:hidden}
 .isat{display:grid;grid-template-columns:minmax(200px,1.2fr) 3fr;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--cizgi)}
 .isat:first-child{border-top:0}
-.isat.sirketBas{background:#d2c8b6;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gri);padding:9px 16px;display:block}
+.isat.sirketBas{background:#dee1cd;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gri);padding:9px 16px;display:block}
 .kisi b{display:block}
 .kisi span{font-size:12px;color:var(--gri)}
 .aylar12{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}
@@ -70,7 +70,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* historique */
 .tablo{background:var(--kart);border-radius:18px;overflow:hidden}
 .hsat{display:grid;grid-template-columns:96px 90px 1.3fr 1.3fr 110px 110px 90px 70px;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--cizgi);font-size:14px}
-.hsat.bas{background:#d2c8b6;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gri);border-top:0}
+.hsat.bas{background:#dee1cd;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gri);border-top:0}
 .hsat .sag{text-align:right}
 .hsat .gri{color:var(--gri);font-size:13px}
 .rozet{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--yesA);color:var(--yes)}
@@ -97,18 +97,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dipnot{text-align:center;font-size:12px;color:var(--acik);margin-top:6px}
 
 /* fenetre */
-.perde{position:fixed;inset:0;background:rgba(18,24,34,.5);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.perde{position:fixed;inset:0;background:rgba(43,48,32,.5);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .perde.acik{display:flex}
 .pencere{background:var(--kart);border-radius:18px;padding:20px;width:100%;max-width:420px;max-height:94vh;overflow-y:auto}
 .pencere h3{margin:0 0 4px;font-size:18px}
 .pencere .acik2{font-size:13px;color:var(--gri)}
 .pencere label{display:block;font-size:13px;color:var(--gri);margin:10px 0 4px}
-.pencere input,.pencere select,.pencere textarea{width:100%;padding:10px 11px;border:1px solid #b8ab93;border-radius:10px;font-size:16px;background:var(--kart)}
+.pencere input,.pencere select,.pencere textarea{width:100%;padding:10px 11px;border:1px solid #bfc2ac;border-radius:10px;font-size:16px;background:var(--kart)}
 .pencere input[type=checkbox]{width:auto}
 .pencere .iki{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pencere .kutuSat{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}
 .pencere .bilgiKutu{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
-.pencere .bilgiKutu.sar{background:var(--sarA);color:#5e4310}
+.pencere .bilgiKutu.sar{background:var(--sarA);color:#6b4c0c}
 .imzaOn{max-height:70px;max-width:100%;display:block;margin-top:6px;border:1px dashed var(--cizgi);border-radius:8px;padding:4px}
 .dugmeler{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .dugmeler .btn{flex:1;padding:12px}
@@ -133,8 +133,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   .hsat > div:nth-child(8){grid-column:2;grid-row:4}
 }
 /* e-kagit zemin (investing ile ayni) */
-html{background:#d6cdbd}
-html body{min-height:100vh;background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html{background:#eef0dc}
+html body{min-height:100vh;background-color:var(--bg);}
 </style>
 </head>
 <body>
