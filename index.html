@@ -51,7 +51,8 @@ button,input,select{font:inherit;color:inherit}
 .kart{background:var(--kart);border-radius:18px;padding:16px 18px;border-top:4px solid var(--cizgi)}
 .kart.g{border-top-color:var(--tur)} .kart.o{border-top-color:var(--mavi)}
 .kart h2{margin:0 0 8px;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--gri)}
-.kalem{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:0 8px;padding:9px 6px;border-radius:10px;cursor:pointer}
+.kalem{display:grid;grid-template-columns:18px 34px 1fr auto;align-items:center;gap:0 10px;padding:8px 6px;border-radius:10px;cursor:pointer}
+.kalem .ikr{grid-row:1/3}
 .kalem:hover{background:#d7d9c5}
 .kalem .op{color:var(--acik);font-size:18px;text-align:center;font-weight:500;grid-row:1/3}
 .kalem .ad{font-weight:600}
@@ -131,6 +132,24 @@ button,input,select{font:inherit;color:inherit}
   .etkMobil{display:block;width:100%;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--gri)}
   .arti{opacity:1}
 }
+/* simgeler */
+.kart h2,.bolum h2{display:flex;align-items:center;gap:7px}
+.kart h2 .ik,.bolum h2 .ik{width:16px;height:16px}
+.kart.g h2 .ik{color:var(--tur)} .kart.o h2 .ik{color:var(--mavi)}
+.toplamSat span{display:inline-flex;align-items:center;gap:5px}
+.toplamSat span .ik{width:15px;height:15px}
+.sonuc .etk{display:flex;align-items:center;gap:8px}
+.rozet{display:inline-flex;align-items:center;gap:5px}
+.rozet .ik{width:15px;height:15px;stroke-width:2.6}
+.denklem .p .ik{width:13px;height:13px;margin-right:3px;vertical-align:-.15em}
+.ayS.bas>div{display:flex;align-items:center;gap:6px}
+.ayS.bas .ik{width:15px;height:15px}
+.etkMobil .ik{width:13px;height:13px;margin-right:4px;vertical-align:-.2em}
+.btn[data-ik] .ik{width:16px;height:16px;margin-right:.35em;vertical-align:-.22em}
+.pencere h3{display:flex;align-items:center;gap:8px}
+.pencere h3 .ik{width:20px;height:20px}
+.sayim h4{display:flex;align-items:center;gap:6px}
+.sayim h4 .ik{width:15px;height:15px}
 /* e-kagit zemin (investing ile ayni) */
 html{background:#eef0dc}
 html body{min-height:100vh;background-color:var(--bg);}
@@ -141,9 +160,9 @@ html body{min-height:100vh;background-color:var(--bg);}
 
 <div class="ust">
   <nav class="sekmeler">
-    <a class="aktif" href="./">Caisse</a>
-    <a href="prets.html">Prêts</a>
-    <a href="loyers.html">Loyers</a>
+    <a class="aktif" href="./" data-ik="kasa">Caisse</a>
+    <a href="prets.html" data-ik="el">Prêts</a>
+    <a href="loyers.html" data-ik="ev">Loyers</a>
   </nav>
   <div class="bosluk"></div>
   <select id="sezonSec" onchange="sezonDegis(this.value)"></select>
@@ -156,16 +175,16 @@ html body{min-height:100vh;background-color:var(--bg);}
   <div class="kart o" id="kartO"></div>
 </div>
 
-<div class="bolum"><h2>Mouvements mensuels</h2><button class="btn ince" onclick="yeniAc('yatirilan', buAy())">+ Ajouter un mouvement</button></div>
+<div class="bolum"><h2 data-ik="takvim">Mouvements mensuels</h2><button class="btn ince" data-ik="arti" onclick="yeniAc('yatirilan', buAy())">Ajouter un mouvement</button></div>
 <div class="aylar" id="aylar"></div>
 
 <div class="araclar">
-  <button onclick="csvIndir()">Exporter vers Excel</button>
-  <button onclick="yedekIndir()">Télécharger une sauvegarde</button>
-  <button onclick="document.getElementById('dosya').click()">Restaurer une sauvegarde</button>
-  <button onclick="yeniSezon()">Nouvelle saison</button>
-  <button onclick="senkron()">Synchroniser</button>
-  <button onclick="pinUnut()">Oublier le PIN</button>
+  <button data-ik="excel" onclick="csvIndir()">Exporter vers Excel</button>
+  <button data-ik="indir" onclick="yedekIndir()">Télécharger une sauvegarde</button>
+  <button data-ik="yukle" onclick="document.getElementById('dosya').click()">Restaurer une sauvegarde</button>
+  <button data-ik="takvimArti" onclick="yeniSezon()">Nouvelle saison</button>
+  <button data-ik="senkron" onclick="senkron()">Synchroniser</button>
+  <button data-ik="anahtar" onclick="pinUnut()">Oublier le PIN</button>
   <input type="file" id="dosya" accept=".json,application/json" style="display:none" onchange="yedekYukle(this)">
 </div>
 <div class="dipnot">Touchez un montant ou une étiquette pour le modifier. Chaque modification est enregistrée sur cet appareil et dans le cloud ; sans internet, elle est mise en attente.</div>
@@ -184,42 +203,43 @@ html body{min-height:100vh;background-color:var(--bg);}
     </div></div>
     <div class="hata" id="duzHata"></div>
     <div class="dugmeler">
-      <button class="btn sil" id="duzSil" onclick="duzSil()">Supprimer</button>
+      <button class="btn sil" id="duzSil" data-ik="cop" onclick="duzSil()">Supprimer</button>
       <button class="btn ince" onclick="kapat()">Annuler</button>
-      <button class="btn" onclick="duzKaydet()">Enregistrer</button>
+      <button class="btn" data-ik="kaydet" onclick="duzKaydet()">Enregistrer</button>
     </div>
   </div>
 </div>
 
 <div class="perde" id="sayimPerde" onclick="if(event.target===this)sayimKapat()">
   <div class="pencere sayim">
-    <h3>En caisse actuellement</h3>
+    <h3 data-ik="kasa">En caisse actuellement</h3>
     <div class="aciklama">Comptez la caisse : montant libre + billets + rouleaux de pièces</div>
-    <h4>Montant libre</h4>
+    <h4 data-ik="kalem">Montant libre</h4>
     <div class="serbest"><input id="sy_serbest" inputmode="decimal" placeholder="0" autocomplete="off" oninput="sayimHesapla()"><span>€</span></div>
-    <h4>Billets · nombre</h4>
+    <h4 data-ik="banknot">Billets · nombre</h4>
     <div id="sy_banknot"></div>
-    <h4>Rouleaux de pièces · nombre de rouleaux</h4>
+    <h4 data-ik="bozuk">Rouleaux de pièces · nombre de rouleaux</h4>
     <div id="sy_rulo"></div>
     <div class="toplamKutu"><span>Total</span><b id="sy_toplam">0,00 €</b></div>
     <div class="hata" id="sy_hata"></div>
     <div class="dugmeler">
-      <button class="btn sil" id="sy_sil" onclick="sayimSil()">Supprimer</button>
+      <button class="btn sil" id="sy_sil" data-ik="cop" onclick="sayimSil()">Supprimer</button>
       <button class="btn ince" onclick="sayimKapat()">Annuler</button>
-      <button class="btn" onclick="sayimKaydet()">Enregistrer</button>
+      <button class="btn" data-ik="kaydet" onclick="sayimKaydet()">Enregistrer</button>
     </div>
   </div>
 </div>
 
 <div class="perde" id="pinPerde">
   <div class="pencere pin" style="text-align:center">
-    <h3>Code PIN</h3>
+    <h3 data-ik="anahtar">Code PIN</h3>
     <input id="pinGiris" type="password" inputmode="numeric" autocomplete="off" style="margin-top:12px" onkeydown="if(event.key==='Enter')pinGonder()">
     <div class="hata" id="pinHata"></div>
     <div class="dugmeler"><button class="btn" onclick="pinGonder()">Entrer</button></div>
   </div>
 </div>
 
+<script src="simgeler.js"></script>
 <script>
 // ============================================================================
 //  AYARLAR
@@ -229,13 +249,13 @@ const LS_VERI = "kasaVeri", LS_BEKLE = "kasaBekliyor", LS_PIN = "kasaPin", LS_SE
 
 // tek: son yazilan gecerli, toplanmaz. liste: aylara gore birikir
 const T = {
-  gecen:     { ad:"Reste de l'an dernier",   tek:true,  acik:"Espèces en caisse au début de l'année" },
-  yapilan:   { ad:"Réalisé cette année",     tek:true,  acik:"Total à jour — la nouvelle valeur remplace l'ancienne" },
-  pmu:       { ad:"Caisse PMU",              tek:false, acik:"Sur ordre du PMU (virement) : espèces prises dans la caisse PMU et mises dans la caisse générale" },
-  yatirilan: { ad:"Déposé en banque",        tek:false, acik:"Espèces de la caisse déposées à la banque" },
-  cekilen:   { ad:"Retiré de la banque",     tek:false, acik:"Monnaie retirée à la banque" },
-  kasa:      { ad:"En caisse actuellement",  tek:true,  acik:"Montant compté — la nouvelle valeur remplace l'ancienne" },
-  pmuVerdi:  { ad:"Versé par le PMU",        tek:false, acik:"Virement du PMU : espèces prises dans la caisse générale et mises dans la caisse PMU" },
+  gecen:     { ad:"Reste de l'an dernier",   ik:"gecmis",   renk:"#5a5e4d", zemin:"#dadcc8", tek:true,  acik:"Espèces en caisse au début de l'année" },
+  yapilan:   { ad:"Réalisé cette année",     ik:"grafik",   renk:"#3d6620", zemin:"#ced7ba", tek:true,  acik:"Total à jour — la nouvelle valeur remplace l'ancienne" },
+  pmu:       { ad:"Caisse PMU",              ik:"nal",      renk:"#8f5a1e", zemin:"#e9e2c9", tek:false, acik:"Sur ordre du PMU (virement) : espèces prises dans la caisse PMU et mises dans la caisse générale" },
+  yatirilan: { ad:"Déposé en banque",        ik:"bankaGir", renk:"#2f5f6e", zemin:"#d9e2d3", tek:false, acik:"Espèces de la caisse déposées à la banque" },
+  cekilen:   { ad:"Retiré de la banque",     ik:"bankaCik", renk:"#9c4628", zemin:"#e9dcc7", tek:false, acik:"Monnaie retirée à la banque" },
+  kasa:      { ad:"En caisse actuellement",  ik:"kasa",     renk:"#666f24", zemin:"#dfe2c4", tek:true,  acik:"Montant compté — la nouvelle valeur remplace l'ancienne" },
+  pmuVerdi:  { ad:"Versé par le PMU",        ik:"transfer", renk:"#6a4a78", zemin:"#dad7cd", tek:false, acik:"Virement du PMU : espèces prises dans la caisse générale et mises dans la caisse PMU" },
 };
 const GEREKEN = [["","gecen"],["+","yapilan"],["+","pmu"]];
 const OLAN    = [["","yatirilan"],["−","cekilen"],["+","kasa"],["+","pmuVerdi"]];
@@ -400,18 +420,18 @@ function ciz(){
   const fark = olan - gereken;
 
   let sinif, kelime;
-  if (Math.abs(fark) < 0.005) { sinif = "tamam"; kelime = "OK ✓"; }
-  else if (fark < 0) { sinif = "eksik"; kelime = "MANQUE"; }
-  else { sinif = "fazla"; kelime = "EXCÉDENT"; }
+  if (Math.abs(fark) < 0.005) { sinif = "tamam"; kelime = ik("tamam") + "OK"; }
+  else if (fark < 0) { sinif = "eksik"; kelime = ik("asagi") + "MANQUE"; }
+  else { sinif = "fazla"; kelime = ik("yukari") + "EXCÉDENT"; }
   const s = document.getElementById("sonuc");
   s.className = "sonuc " + sinif;
   s.innerHTML = `
-    <div class="sol"><div class="etk">État de la caisse</div>
+    <div class="sol"><div class="etk">${ik("terazi")}État de la caisse</div>
       <div class="buyuk"><span class="tutar r">${euro(Math.abs(fark))}</span><span class="rozet">${kelime}</span></div></div>
     <div class="denklem r">
-      <div class="p">Réel<b>${euro(olan)}</b></div><span class="op">−</span>
-      <div class="p">Théorique<b>${euro(gereken)}</b></div><span class="op">=</span>
-      <div class="p">Écart<b style="color:${fark<-0.005?"var(--kir)":"var(--yes)"}">${fark>0.005?"+":""}${euro(fark)}</b></div>
+      <div class="p">${ik("cuzdan")}Réel<b>${euro(olan)}</b></div><span class="op">−</span>
+      <div class="p">${ik("liste")}Théorique<b>${euro(gereken)}</b></div><span class="op">=</span>
+      <div class="p">${ik("terazi")}Écart<b style="color:${fark<-0.005?"var(--kir)":"var(--yes)"}">${fark>0.005?"+":""}${euro(fark)}</b></div>
     </div>`;
 
   const kalem = (op, tur) => {
@@ -422,15 +442,15 @@ function ciz(){
     const tik = d.tek ? `tekAc('${tur}')` : `yeniAc('${tur}', buAy())`;
     const bos = d.tek && !tekKayit(tur);
     return `<div class="kalem ${bos?"bos":""}" onclick="${tik}" title="${kacis(d.acik)}">
-      <span class="op">${op}</span><span class="ad">${d.ad}</span><span class="d r">${euro(v)}</span>
+      <span class="op">${op}</span>${ikRozet(d.ik, d.renk, d.zemin)}<span class="ad">${d.ad}</span><span class="d r">${euro(v)}</span>
       <span class="alt">${alt}</span><span class="ek">${d.tek ? "" : "+ ajouter"}</span></div>`;
   };
-  document.getElementById("kartG").innerHTML = `<h2>Théorique (ce qui devrait être là)</h2>` +
+  document.getElementById("kartG").innerHTML = `<h2>${ik("liste")}Théorique (ce qui devrait être là)</h2>` +
     GEREKEN.map(([op,k]) => kalem(op,k)).join("") +
-    `<div class="cizgi"></div><div class="toplamSat"><span>= Total</span><b class="r">${euro(gereken)}</b></div>`;
-  document.getElementById("kartO").innerHTML = `<h2>Réel (ce qui est là)</h2>` +
+    `<div class="cizgi"></div><div class="toplamSat"><span>${ik("sigma")}Total</span><b class="r">${euro(gereken)}</b></div>`;
+  document.getElementById("kartO").innerHTML = `<h2>${ik("cuzdan")}Réel (ce qui est là)</h2>` +
     OLAN.map(([op,k]) => kalem(op,k)).join("") +
-    `<div class="cizgi"></div><div class="toplamSat"><span>= Total</span><b class="r">${euro(olan)}</b></div>`;
+    `<div class="cizgi"></div><div class="toplamSat"><span>${ik("sigma")}Total</span><b class="r">${euro(olan)}</b></div>`;
 
   // mois : le plus récent en haut
   const sz = ss.find(x => x.id === aktifSezon);
@@ -438,14 +458,14 @@ function ciz(){
   let son = buAy(); for (const k of kay) { const a = kayitAy(k); if (a > son) son = a; }
   let ilk = sz.baslangic; for (const k of kay) { const a = kayitAy(k); if (a && a < ilk) ilk = a; }
   const aylar = []; for (let a = ilk; a <= son; a = aySonraki(a)) aylar.push(a);
-  let h = `<div class="ayS bas"><div>Mois</div>${LISTE.map(t => `<div>${T[t].ad}</div>`).join("")}</div>`;
+  let h = `<div class="ayS bas"><div>${ik("takvim")}Mois</div>${LISTE.map(t => `<div><span style="color:${T[t].renk};display:inline-flex">${ik(T[t].ik)}</span>${T[t].ad}</div>`).join("")}</div>`;
   for (const a of aylar.reverse()) {
     h += `<div class="ayS"><div class="ayAd">${ayYazi(a)}</div>`;
     for (const t of LISTE) {
       const l = kay.filter(k => k.tur === t && kayitAy(k) === a)
                    .sort((x,y) => (x.tarih||"") < (y.tarih||"") ? -1 : (x.tarih||"") > (y.tarih||"") ? 1 : (x.t||0)-(y.t||0));
       h += `<div class="hc ${l.length?"":"bosH"}" onclick="yeniAc('${t}','${a}')">` +
-        (l.length ? `<span class="etkMobil">${T[t].ad}</span>` : "") +
+        (l.length ? `<span class="etkMobil"><span style="color:${T[t].renk}">${ik(T[t].ik)}</span>${T[t].ad}</span>` : "") +
         l.map(k => `<span class="cip r ${t}" onclick="event.stopPropagation();kayitAc('${k.id}')">${k.tarih ? `<i>${Number(k.tarih.slice(8))})</i>` : ""}${euroK(k.tutar)}</span>`).join("") +
         `<span class="arti">+</span></div>`;
     }
@@ -459,7 +479,7 @@ function ciz(){
 // ============================================================================
 let aktif = null;
 function ac({ baslik, aciklama, tutar="", ay="", gun="", tarihGoster=false, turGoster=false, tur="", silGoster=false }){
-  document.getElementById("duzBaslik").textContent = baslik;
+  baslikYaz(baslik, tur || (aktif && aktif.tur) || "");
   document.getElementById("duzAciklama").textContent = aciklama;
   document.getElementById("duzTutar").value = tutar;
   document.getElementById("duzAy").value = ay;
@@ -468,11 +488,15 @@ function ac({ baslik, aciklama, tutar="", ay="", gun="", tarihGoster=false, turG
   document.getElementById("turAlan").style.display = turGoster ? "" : "none";
   const sec = document.getElementById("duzTur");
   sec.innerHTML = LISTE.map(t => `<option value="${t}" ${t===tur?"selected":""}>${T[t].ad}</option>`).join("");
-  sec.onchange = () => { document.getElementById("duzAciklama").textContent = T[sec.value].acik; };
+  sec.onchange = () => { document.getElementById("duzAciklama").textContent = T[sec.value].acik; baslikYaz(baslik, sec.value); };
   document.getElementById("duzSil").style.display = silGoster ? "" : "none";
   document.getElementById("duzHata").textContent = "";
   document.getElementById("duzPerde").classList.add("acik");
   setTimeout(() => { const i = document.getElementById("duzTutar"); i.focus(); i.select(); }, 50);
+}
+function baslikYaz(baslik, tur){
+  const d = T[tur];
+  document.getElementById("duzBaslik").innerHTML = (d ? `<span style="color:${d.renk};display:inline-flex">${ik(d.ik)}</span>` : "") + kacis(baslik);
 }
 function kapat(){ document.getElementById("duzPerde").classList.remove("acik"); aktif = null; }
 function sezonVarMi(){ if (sezonlar().length) return true; alert("Créez d'abord une saison (« Nouvelle saison »)."); return false; }

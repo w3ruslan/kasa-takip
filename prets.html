@@ -125,6 +125,21 @@ button,input,select,textarea{font:inherit;color:inherit}
   .satir .not:empty{display:none}
   .mob{display:inline}
 }
+/* simgeler */
+.turSec button .ik{display:block;margin:0 auto 4px!important;width:20px;height:20px}
+.skart h2 .ik{width:17px;height:17px}
+.skart .satirlar span .ik{width:13px;height:13px;margin-right:5px;vertical-align:-.15em}
+.filtre button .ik{width:13px;height:13px;margin-right:4px;vertical-align:-.15em}
+.rozet .ik{width:13px;height:13px;margin-right:3px;vertical-align:-.18em}
+.yil span:first-child{display:inline-flex;align-items:center;gap:5px}
+.yil .ik{width:13px;height:13px}
+.bolum h2,.skart h2,.skart h3{display:flex;align-items:center;gap:7px}
+.bolum h2 .ik{width:16px;height:16px}
+.btn[data-ik] .ik,.btn .ik{width:16px;height:16px;margin-right:.35em;vertical-align:-.22em}
+.pencere h3{display:flex;align-items:center;gap:8px}
+.pencere h3 .ik{width:20px;height:20px}
+.etk{display:flex;align-items:center;gap:6px}
+.etk .ik{width:15px;height:15px}
 /* e-kagit zemin (investing ile ayni) */
 html{background:#eef0dc}
 html body{min-height:100vh;background-color:var(--bg);}
@@ -134,41 +149,42 @@ html body{min-height:100vh;background-color:var(--bg);}
 
 <div class="ust">
   <nav class="sekmeler">
-    <a href="./">Caisse</a>
-    <a class="aktif" href="#">Prêts</a>
-    <a href="loyers.html">Loyers</a>
+    <a href="./" data-ik="kasa">Caisse</a>
+    <a class="aktif" href="#" data-ik="el">Prêts</a>
+    <a href="loyers.html" data-ik="ev">Loyers</a>
   </nav>
   <div class="bosluk"></div>
   <div class="durum"><span class="nokta" id="nokta"></span><span id="durumYazi">…</span></div>
 </div>
 
 <div class="sonuc">
+  <span class="ikr b" data-ik="el" style="color:var(--mor);background:var(--morA)"></span>
   <div class="sol">
     <div class="etk">Total que les sociétés me doivent</div>
     <div class="tutar r" id="genelKalan">0,00 €</div>
     <div class="alt r" id="genelAlt"></div>
   </div>
   <div class="dugmeGrup">
-    <button class="btn pret" onclick="formAc(null,'pret')">+ Nouveau prêt</button>
-    <button class="btn fatura" onclick="formAc(null,'fatura')">+ Facture payée</button>
-    <button class="btn geri" onclick="formAc(null,'geri')">+ Remboursement</button>
+    <button class="btn pret" data-ik="pret" onclick="formAc(null,'pret')">Nouveau prêt</button>
+    <button class="btn fatura" data-ik="fatura" onclick="formAc(null,'fatura')">Facture payée</button>
+    <button class="btn geri" data-ik="geri" onclick="formAc(null,'geri')">Remboursement</button>
   </div>
 </div>
 
 <div class="sirketler" id="sirketler"></div>
 
 <div class="bolum">
-  <h2>Historique des mouvements</h2>
+  <h2 data-ik="gecmis">Historique des mouvements</h2>
   <div class="filtreler"><div class="filtre" id="filtreTur"></div><div class="filtre" id="filtre"></div></div>
 </div>
 <div class="tablo" id="tablo"></div>
 
 <div class="araclar">
-  <button onclick="csvIndir()">Exporter vers Excel</button>
-  <button onclick="yedekIndir()">Télécharger une sauvegarde</button>
-  <button onclick="document.getElementById('dosya').click()">Restaurer une sauvegarde</button>
-  <button onclick="senkron()">Synchroniser</button>
-  <button onclick="pinUnut()">Oublier le PIN</button>
+  <button data-ik="excel" onclick="csvIndir()">Exporter vers Excel</button>
+  <button data-ik="indir" onclick="yedekIndir()">Télécharger une sauvegarde</button>
+  <button data-ik="yukle" onclick="document.getElementById('dosya').click()">Restaurer une sauvegarde</button>
+  <button data-ik="senkron" onclick="senkron()">Synchroniser</button>
+  <button data-ik="anahtar" onclick="pinUnut()">Oublier le PIN</button>
   <input type="file" id="dosya" accept=".json,application/json" style="display:none" onchange="yedekYukle(this)">
 </div>
 <div class="dipnot">Touchez une ligne pour la modifier. Chaque modification est enregistrée sur cet appareil et dans le cloud ; sans internet, elle est mise en attente.</div>
@@ -177,9 +193,9 @@ html body{min-height:100vh;background-color:var(--bg);}
   <div class="pencere">
     <h3 id="fBaslik">Mouvement</h3>
     <div class="turSec">
-      <button class="pret" data-tur="pret" onclick="turSec('pret')">Prêt<small>je prête de l'argent</small></button>
-      <button class="fatura" data-tur="fatura" onclick="turSec('fatura')">Facture<small>je paie une facture pour elle</small></button>
-      <button class="geri" data-tur="geri" onclick="turSec('geri')">Remboursement<small>elle me rembourse</small></button>
+      <button class="pret" data-tur="pret" data-ik="pret" onclick="turSec('pret')">Prêt<small>je prête de l'argent</small></button>
+      <button class="fatura" data-tur="fatura" data-ik="fatura" onclick="turSec('fatura')">Facture<small>je paie une facture pour elle</small></button>
+      <button class="geri" data-tur="geri" data-ik="geri" onclick="turSec('geri')">Remboursement<small>elle me rembourse</small></button>
     </div>
     <label>Société</label>
     <select id="fSirket"></select>
@@ -204,22 +220,23 @@ html body{min-height:100vh;background-color:var(--bg);}
     <textarea id="fNot" placeholder="ex. paiement taxe foncière, travaux toiture…"></textarea>
     <div class="hata" id="fHata"></div>
     <div class="dugmeler">
-      <button class="btn sil" id="fSil" onclick="sil()">Supprimer</button>
+      <button class="btn sil" id="fSil" data-ik="cop" onclick="sil()">Supprimer</button>
       <button class="btn ince" onclick="kapat()">Annuler</button>
-      <button class="btn" onclick="kaydet()">Enregistrer</button>
+      <button class="btn" data-ik="kaydet" onclick="kaydet()">Enregistrer</button>
     </div>
   </div>
 </div>
 
 <div class="perde" id="pinPerde">
   <div class="pencere pin" style="text-align:center">
-    <h3>Code PIN</h3>
+    <h3 data-ik="anahtar">Code PIN</h3>
     <input id="pinGiris" type="password" inputmode="numeric" autocomplete="off" style="margin-top:12px" onkeydown="if(event.key==='Enter')pinGonder()">
     <div class="hata" id="pinHata"></div>
     <div class="dugmeler"><button class="btn" onclick="pinGonder()">Entrer</button></div>
   </div>
 </div>
 
+<script src="simgeler.js"></script>
 <script>
 // ============================================================================
 //  AYARLAR
@@ -279,26 +296,26 @@ function ciz(){
     const o = ozet(s.id);
     const oran = o.borc > 0 ? Math.min(100, o.donen / o.borc * 100) : 0;
     return `<div class="skart ${filtre===s.id?"secili":""}" style="border-top-color:${s.renk}" onclick="filtreSec('${filtre===s.id?"":s.id}')">
-      <h2>${kacis(s.ad)}</h2>
+      <h2><span style="color:${s.renk};display:inline-flex">${ik("bina")}</span>${kacis(s.ad)}</h2>
       <div class="tip">${kacis(s.tip)}</div>
       <div class="kalanEtk">Reste dû</div>
       <div class="kalan r" style="color:${o.kalan < 0 ? "var(--kir)" : s.renk}">${para(o.kalan)}</div>
       <div class="bar"><i style="width:${oran.toFixed(1)}%"></i></div>
       <div class="satirlar r">
-        <span>Prêté (argent)</span><b>${para(o.verilen)}</b>
-        <span>Factures payées</span><b>${para(o.fatura)}</b>
-        <span>Remboursé</span><b>${para(o.donen)}</b>
-        <span>Dernier mouvement</span><b>${o.son ? tarihYaz(o.son.tarih) : "–"}</b>
+        <span>${ik("pret")}Prêté (argent)</span><b>${para(o.verilen)}</b>
+        <span>${ik("fatura")}Factures payées</span><b>${para(o.fatura)}</b>
+        <span>${ik("geri")}Remboursé</span><b>${para(o.donen)}</b>
+        <span>${ik("takvim")}Dernier mouvement</span><b>${o.son ? tarihYaz(o.son.tarih) : "–"}</b>
       </div>
     </div>`;
   }).join("");
 
   document.getElementById("filtre").innerHTML =
     [{ id:"", ad:"Toutes" }, ...SIRKETLER].map(s =>
-      `<button class="${filtre===s.id?"aktif":""}" onclick="filtreSec('${s.id}')">${kacis(s.ad)}</button>`).join("");
+      `<button class="${filtre===s.id?"aktif":""}" onclick="filtreSec('${s.id}')">${s.id ? ik("bina") : ""}${kacis(s.ad)}</button>`).join("");
   document.getElementById("filtreTur").innerHTML =
     [["","Tout"],["pret","Prêts"],["fatura","Factures"],["geri","Remboursements"]].map(([id, ad]) =>
-      `<button class="${filtreTur===id?"aktif":""}" onclick="filtreTur='${id}';ciz()">${ad}</button>`).join("");
+      `<button class="${filtreTur===id?"aktif":""}" onclick="filtreTur='${id}';ciz()">${id ? ik(id) : ""}${ad}</button>`).join("");
 
   // solde courant par societe (ordre chronologique)
   const bakiye = {}, sonra = {};
@@ -318,13 +335,13 @@ function ciz(){
       const yh = liste.filter(x => x.tarih.startsWith(y));
       const top = t => yh.filter(x => x.tur === t).reduce((a,x) => a + x.tutar, 0);
       const parca = [["pret","prêté"],["fatura","factures"],["geri","remboursé"]].filter(([t]) => top(t)).map(([t,ad]) => `${ad} ${para(top(t))}`);
-      html += `<div class="yil r"><span>${y}</span><span>${parca.join(" · ")}</span></div>`;
+      html += `<div class="yil r"><span>${ik("takvim")}${y}</span><span>${parca.join(" · ")}</span></div>`;
     }
     const s = sirketBul(h.sirket);
     html += `<div class="satir r" onclick="formAc('${h.id}')">
       <div class="tarih">${tarihYaz(h.tarih)}</div>
-      <div class="sirketAd"><span style="color:${s.renk}">●</span> ${kacis(s.ad)}</div>
-      <div class="tur"><span class="rozet ${h.tur}">${{ pret:"↗ ", fatura:"🧾 ", geri:"↙ " }[h.tur]}${TUR[h.tur]}</span></div>
+      <div class="sirketAd"><span style="color:${s.renk};display:inline-flex;vertical-align:-.2em">${ik("bina")}</span> ${kacis(s.ad)}</div>
+      <div class="tur"><span class="rozet ${h.tur}">${ik(h.tur)}${TUR[h.tur]}</span></div>
       <div class="not">${aciklama(h)}</div>
       <div class="tutar ${h.tur} sag">${borcMu(h.tur) ? "+" : "−"}${para(h.tutar)}</div>
       <div class="bakiye sag"><i class="mob">solde après : </i>${para(sonra[h.id])}</div>

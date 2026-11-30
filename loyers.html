@@ -132,6 +132,25 @@ button,input,select,textarea{font:inherit;color:inherit}
   .hsat > div:nth-child(7){grid-column:1}
   .hsat > div:nth-child(8){grid-column:2;grid-row:4}
 }
+/* simgeler */
+.isat.sirketBas{display:flex!important;align-items:center;gap:6px}
+.isat.sirketBas .ik{width:14px;height:14px}
+.kisi b .ik{width:15px;height:15px;margin-right:5px;vertical-align:-.2em;color:var(--gri)}
+.link .ik{width:15px;height:15px;vertical-align:-.25em}
+.btn.kucuk .ik{width:14px;height:14px;margin-right:.3em}
+.btn.kucuk{display:inline-flex;align-items:center;white-space:nowrap}
+@media (min-width:821px){.hsat{grid-template-columns:96px 90px 1.3fr 1.3fr 110px 110px 90px 100px}}
+.ev .evb b{display:flex;align-items:center;gap:6px}
+.ev .evb b .ik,.kir span .ik{width:15px;height:15px;color:var(--gri);vertical-align:-.2em;margin-right:5px}
+.skart h3 > .ik{width:18px;height:18px;color:var(--mavi)}
+.bilgi .ik{width:13px;height:13px;vertical-align:-.15em}
+.bolum h2,.skart h2,.skart h3{display:flex;align-items:center;gap:7px}
+.bolum h2 .ik{width:16px;height:16px}
+.btn[data-ik] .ik,.btn .ik{width:16px;height:16px;margin-right:.35em;vertical-align:-.22em}
+.pencere h3{display:flex;align-items:center;gap:8px}
+.pencere h3 .ik{width:20px;height:20px}
+.etk{display:flex;align-items:center;gap:6px}
+.etk .ik{width:15px;height:15px}
 /* e-kagit zemin (investing ile ayni) */
 html{background:#eef0dc}
 html body{min-height:100vh;background-color:var(--bg);}
@@ -141,9 +160,9 @@ html body{min-height:100vh;background-color:var(--bg);}
 
 <div class="ust">
   <nav class="sekmeler">
-    <a href="./">Caisse</a>
-    <a href="prets.html">Prêts</a>
-    <a class="aktif" href="#">Loyers</a>
+    <a href="./" data-ik="kasa">Caisse</a>
+    <a href="prets.html" data-ik="el">Prêts</a>
+    <a class="aktif" href="#" data-ik="ev">Loyers</a>
   </nav>
   <div class="bosluk"></div>
   <select id="yilSec" onchange="yil=+this.value;ciz()"></select>
@@ -152,33 +171,34 @@ html body{min-height:100vh;background-color:var(--bg);}
 
 <div class="ozet">
   <div class="okart ana">
+    <span class="ikr b" data-ik="ev" style="color:var(--yes);background:var(--yesA)"></span>
     <div style="flex:1;min-width:200px">
       <div class="etk" id="oBaslik">Loyers encaissés</div>
       <div class="buyuk r" id="oToplam">0,00 €</div>
       <div class="alt" id="oAlt"></div>
     </div>
-    <button class="btn yes" onclick="odemeAc()">+ Loyer reçu</button>
+    <button class="btn yes" data-ik="arti" onclick="odemeAc()">Loyer reçu</button>
   </div>
-  <div class="okart"><div class="etk">Ce mois-ci</div><div class="buyuk r" id="oBuAy">–</div><div class="alt" id="oBuAyAlt"></div></div>
-  <div class="okart"><div class="etk">Impayés</div><div class="buyuk r" id="oGecik">0</div><div class="alt" id="oGecikAlt">mois en retard</div></div>
+  <div class="okart"><div class="etk" data-ik="takvim">Ce mois-ci</div><div class="buyuk r" id="oBuAy">–</div><div class="alt" id="oBuAyAlt"></div></div>
+  <div class="okart"><div class="etk" data-ik="uyari">Impayés</div><div class="buyuk r" id="oGecik">0</div><div class="alt" id="oGecikAlt">mois en retard</div></div>
 </div>
 
 <div class="bolum">
-  <h2 id="izgaraBaslik">Loyers par locataire</h2>
+  <h2 data-ik="izgara"><span id="izgaraBaslik">Loyers par locataire</span></h2>
   <div class="lejant"><span><i style="background:var(--yesA);border:1px solid var(--yes)"></i>payé</span><span><i style="background:var(--sarA);border:1px solid var(--sar)"></i>partiel</span><span><i style="background:var(--kirA);border:1px solid var(--kir)"></i>impayé</span><span><i style="background:var(--bg);border:1px solid var(--acik)"></i>à venir</span></div>
 </div>
 <div class="izgara" id="izgara"></div>
 
-<div class="bolum"><h2>Historique des paiements</h2></div>
+<div class="bolum"><h2 data-ik="gecmis">Historique des paiements</h2></div>
 <div class="tablo" id="gecmis"></div>
 
 <div class="bolum">
-  <h2>Sociétés, logements et locataires</h2>
-  <button class="btn ince" onclick="sirketAc()">+ Société</button>
+  <h2 data-ik="bina">Sociétés, logements et locataires</h2>
+  <button class="btn ince" data-ik="arti" onclick="sirketAc()">Société</button>
 </div>
 <div class="yonetim" id="yonetim"></div>
 
-<div class="bolum"><h2>Document</h2></div>
+<div class="bolum"><h2 data-ik="belge">Document</h2></div>
 <div class="okart" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:14px">
   <label>Modèle :
     <select id="ayModel" onchange="ayarDegis()">
@@ -190,11 +210,11 @@ html body{min-height:100vh;background-color:var(--bg);}
 </div>
 
 <div class="araclar">
-  <button onclick="csvIndir()">Exporter vers Excel</button>
-  <button onclick="yedekIndir()">Télécharger une sauvegarde</button>
-  <button onclick="document.getElementById('dosya').click()">Restaurer une sauvegarde</button>
-  <button onclick="senkron()">Synchroniser</button>
-  <button onclick="pinUnut()">Oublier le PIN</button>
+  <button data-ik="excel" onclick="csvIndir()">Exporter vers Excel</button>
+  <button data-ik="indir" onclick="yedekIndir()">Télécharger une sauvegarde</button>
+  <button data-ik="yukle" onclick="document.getElementById('dosya').click()">Restaurer une sauvegarde</button>
+  <button data-ik="senkron" onclick="senkron()">Synchroniser</button>
+  <button data-ik="anahtar" onclick="pinUnut()">Oublier le PIN</button>
   <input type="file" id="dosya" accept=".json,application/json" style="display:none" onchange="yedekYukle(this)">
 </div>
 <div class="dipnot">Les PDF ne sont pas stockés : ils sont recréés à la demande à partir des paiements enregistrés. Chaque modification est enregistrée sur cet appareil et dans le cloud ; sans internet, elle est mise en attente.</div>
@@ -205,13 +225,14 @@ html body{min-height:100vh;background-color:var(--bg);}
 
 <div class="perde" id="pinPerde">
   <div class="pencere pin" style="text-align:center;max-width:340px">
-    <h3>Code PIN</h3>
+    <h3 data-ik="anahtar">Code PIN</h3>
     <input id="pinGiris" type="password" inputmode="numeric" autocomplete="off" style="margin-top:12px" onkeydown="if(event.key==='Enter')pinGonder()">
     <div class="hata" id="pinHata"></div>
     <div class="dugmeler"><button class="btn" onclick="pinGonder()">Entrer</button></div>
   </div>
 </div>
 
+<script src="simgeler.js"></script>
 <script>
 // ============================================================================
 //  VERI
@@ -314,10 +335,10 @@ function ciz(){
     const ks = kiracilar.filter(k => { const e = bul("evler", k.ev); return e && e.sirket === s.id; })
       .filter(k => !k.sortie || k.sortie.slice(0,4) >= String(yil) || yilOd.some(o => o.kiraci === k.id));
     if (!ks.length) continue;
-    h += `<div class="isat sirketBas">${kacis(s.ad)}</div>`;
+    h += `<div class="isat sirketBas">${ik("bina")}${kacis(s.ad)}</div>`;
     for (const k of ks) {
       const e = bul("evler", k.ev);
-      h += `<div class="isat"><div class="kisi"><b>${kacis(kisiAd(k))}${k.sortie?' <span>(parti)</span>':""}</b><span>${kacis(e.detay || e.adres)} · ${para((+e.loyer||0)+(+e.charges||0))}/mois</span></div><div class="aylar12">`;
+      h += `<div class="isat"><div class="kisi"><b>${ik("kisi")}${kacis(kisiAd(k))}${k.sortie?' <span>(parti)</span>':""}</b><span>${kacis(e.detay || e.adres)} · ${para((+e.loyer||0)+(+e.charges||0))}/mois</span></div><div class="aylar12">`;
       for (let m = 1; m <= 12; m++) {
         const ym = `${yil}-${String(m).padStart(2,"0")}`, d = ayDurum(k, ym);
         const alt = d.tip === "odendi" ? "✓" : d.tip === "kismi" ? Math.round(d.odenen)+"€" : d.tip === "gecikti" ? "!" : "";
@@ -342,7 +363,7 @@ function ciz(){
       <div>${ayAdi(o.donem)}</div>
       <div class="sag"><b>${para(o.tutar)}</b>${kismi?`<br><span class="gri">sur ${para(o.loyer+o.charges)}</span>`:""}</div>
       <div class="gri">${kacis(o.mod)}</div>
-      <div style="display:flex;gap:4px;justify-content:flex-end"><button class="btn kucuk mavi" onclick="pdfUret('${o.id}')">PDF</button><button class="link" onclick="odemeAc('${o.id}')">✎</button></div>
+      <div style="display:flex;gap:4px;justify-content:flex-end"><button class="btn kucuk mavi" onclick="pdfUret('${o.id}')">${ik("belge")}PDF</button><button class="link" title="Modifier" onclick="odemeAc('${o.id}')">${ik("kalem")}</button></div>
     </div>`;
   }
   document.getElementById("gecmis").innerHTML = g;
@@ -351,18 +372,18 @@ function ciz(){
   document.getElementById("yonetim").innerHTML = canli(veri.sirketler).map(s => {
     const evler = canli(veri.evler).filter(e => e.sirket === s.id);
     return `<div class="skart">
-      <h3><span>${kacis(s.ad)}</span><button class="link" onclick="sirketAc('${s.id}')">Modifier</button></h3>
-      <div class="bilgi">${kacis(s.tur)}${s.adres?" · "+kacis(s.adres):""}${s.gerant?"<br>Gérant(e) : "+kacis(s.gerant):""}${s.imza?" · ✍ signature":""}</div>
+      <h3>${ik("bina")}<span>${kacis(s.ad)}</span><button class="link" onclick="sirketAc('${s.id}')">Modifier</button></h3>
+      <div class="bilgi">${kacis(s.tur)}${s.adres?" · "+kacis(s.adres):""}${s.gerant?"<br>Gérant(e) : "+kacis(s.gerant):""}${s.imza?" · "+ik("imza")+" signature":""}</div>
       ${evler.map(e => {
         const ks = canli(veri.kiracilar).filter(k => k.ev === e.id).sort((a,b) => !!a.sortie - !!b.sortie);
         return `<div class="ev">
-          <div class="evb"><b>${kacis(e.detay || "Logement")}</b><button class="link" onclick="evAc('${s.id}','${e.id}')">Modifier</button></div>
+          <div class="evb"><b>${ik("ev")}${kacis(e.detay || "Logement")}</b><button class="link" onclick="evAc('${s.id}','${e.id}')">Modifier</button></div>
           <div class="evd">${kacis(e.adres)} · loyer ${para(+e.loyer)} + charges ${para(+e.charges)}</div>
-          ${ks.map(k => `<div class="kir ${k.sortie?"parti":""}"><span>👤 ${kacis(kisiAd(k))}${k.sortie?" — parti le "+tarihFr(k.sortie):""}</span><button class="link" onclick="kiraciAc('${e.id}','${k.id}')">Modifier</button></div>`).join("")}
-          <button class="link" style="margin-top:6px" onclick="kiraciAc('${e.id}')">+ Locataire</button>
+          ${ks.map(k => `<div class="kir ${k.sortie?"parti":""}"><span>${ik("kisi")}${kacis(kisiAd(k))}${k.sortie?" — parti le "+tarihFr(k.sortie):""}</span><button class="link" onclick="kiraciAc('${e.id}','${k.id}')">Modifier</button></div>`).join("")}
+          <button class="link" style="margin-top:6px" onclick="kiraciAc('${e.id}')">${ik("arti")}Locataire</button>
         </div>`;
       }).join("")}
-      <button class="btn ince kucuk" style="margin-top:10px" onclick="evAc('${s.id}')">+ Logement</button>
+      <button class="btn ince kucuk" style="margin-top:10px" onclick="evAc('${s.id}')">${ik("arti")}Logement</button>
     </div>`;
   }).join("");
 }
@@ -383,16 +404,16 @@ const deger = id => al(id).value.trim();
 const hata = m => { al("fHata").textContent = m; return false; };
 const secim = (dizi, v) => dizi.map(x => `<option ${x===v?"selected":""}>${kacis(x)}</option>`).join("");
 const dugmeler = (silFn) => `<div class="hata" id="fHata"></div><div class="dugmeler">
-  ${silFn ? `<button class="btn sil" onclick="${silFn}">Supprimer</button>` : ""}
+  ${silFn ? `<button class="btn sil" onclick="${silFn}">${ik("cop")}Supprimer</button>` : ""}
   <button class="btn ince" onclick="kapat()">Annuler</button>
-  <button class="btn" onclick="pencereKaydet()">Enregistrer</button></div>`;
+  <button class="btn" onclick="pencereKaydet()">${ik("kaydet")}Enregistrer</button></div>`;
 
 // ---------------- Société ----------------
 let imzaGecici = null;
 function sirketAc(id){
   const s = id ? bul("sirketler", id) : {};
   imzaGecici = s.imza || null;
-  pencereAc(`<h3>${id ? "Modifier la société" : "Nouvelle société"}</h3>
+  pencereAc(`<h3>${ik("bina")}${id ? "Modifier la société" : "Nouvelle société"}</h3>
     <label>Nom de la société</label><input id="sAd" value="${kacis(s.ad)}" placeholder="ex. SCI NESLI ASLI">
     <label>Forme</label><input id="sTur" value="${kacis(s.tur)}" placeholder="ex. Société Civile Immobilière" list="turListe">
     <datalist id="turListe"><option>Société Civile Immobilière</option><option>Entreprise individuelle</option><option>SARL</option><option>SAS</option></datalist>
@@ -431,7 +452,7 @@ function sirketSil(id){ if (!confirm("Supprimer cette société ?")) return; Obj
 function evAc(sid, id){
   const e = id ? bul("evler", id) : { sirket:sid };
   const sirketler = canli(veri.sirketler);
-  pencereAc(`<h3>${id ? "Modifier le logement" : "Nouveau logement"}</h3>
+  pencereAc(`<h3>${ik("ev")}${id ? "Modifier le logement" : "Nouveau logement"}</h3>
     <label>Société propriétaire</label><select id="eSirket">${sirketler.map(s => `<option value="${s.id}" ${s.id===e.sirket?"selected":""}>${kacis(s.ad)}</option>`).join("")}</select>
     <label>Adresse du logement</label><input id="eAdres" value="${kacis(e.adres)}" placeholder="ex. 6 Place Saint Martin, 44521 Oudon">
     <label>Précision (appartement, étage…)</label><input id="eDetay" value="${kacis(e.detay)}" placeholder="ex. Appartement 4, 2ème étage">
@@ -454,7 +475,7 @@ function evSil(id){ if (!confirm("Supprimer ce logement ?")) return; Object.assi
 function kiraciAc(eid, id){
   const k = id ? bul("kiracilar", id) : { ev:eid, civ:"Madame", entree:bugun() };
   const odemeVar = id && canli(veri.odemeler).some(o => o.kiraci === id);
-  pencereAc(`<h3>${id ? "Modifier le locataire" : "Nouveau locataire"}</h3>
+  pencereAc(`<h3>${ik("kisi")}${id ? "Modifier le locataire" : "Nouveau locataire"}</h3>
     <div class="acik2">${kacis(evAd(bul("evler", k.ev) || {}))}</div>
     <label>Civilité</label><select id="kCiv">${secim(CIVLER, k.civ)}</select>
     <div class="iki"><div><label>Nom</label><input id="kNom" value="${kacis(k.nom)}" placeholder="ex. DUPONT"></div>
@@ -495,7 +516,7 @@ function odemeAc(id, kid, ym){
   const aktif = canli(veri.kiracilar).filter(k => !k.sortie || (o && k.id === o.kiraci) || k.id === kid);
   if (!aktif.length) { alert("Ajoutez d'abord un logement et un locataire (en bas de la page)."); return; }
   kid = o ? o.kiraci : (kid || aktif[0].id);
-  pencereAc(`<h3>${o ? "Paiement " + kacis(o.no) : "Loyer reçu"}</h3>
+  pencereAc(`<h3>${ik("banknot")}${o ? "Paiement " + kacis(o.no) : "Loyer reçu"}</h3>
     <label>Locataire</label><select id="pKiraci" onchange="odemeDoldur(true)">${aktif.map(k => { const e = bul("evler", k.ev); return `<option value="${k.id}" ${k.id===kid?"selected":""}>${kacis(kisiAd(k))} — ${kacis(e ? (e.detay||e.adres) : "")}</option>`; }).join("")}</select>
     <label>Mois payé</label><input id="pDonem" type="month" value="${o ? o.donem : (ym || siradakiAy(kid))}" onchange="odemeDoldur(false)">
     <div class="iki"><div><label>Loyer hors charges</label><input id="pLoyer" inputmode="decimal" oninput="odemeKontrol()"></div>
@@ -506,10 +527,10 @@ function odemeAc(id, kid, ym){
     <div id="pBilgi" class="bilgiKutu"></div>
     <div class="hata" id="fHata"></div>
     <div class="dugmeler">
-      ${o ? `<button class="btn sil" onclick="odemeSil('${o.id}')">Supprimer</button>` : ""}
+      ${o ? `<button class="btn sil" onclick="odemeSil('${o.id}')">${ik("cop")}Supprimer</button>` : ""}
       <button class="btn ince" onclick="kapat()">Annuler</button>
       <button class="btn ince" onclick="odemeKaydet('${o?o.id:""}', false)">Enregistrer</button>
-      <button class="btn mavi" onclick="odemeKaydet('${o?o.id:""}', true)">Enregistrer + PDF</button>
+      <button class="btn mavi" onclick="odemeKaydet('${o?o.id:""}', true)">${ik("belge")}Enregistrer + PDF</button>
     </div>`, null);
   if (o) { al("pLoyer").value = sayiYaz(o.loyer); al("pCharges").value = sayiYaz(o.charges); al("pTutar").value = sayiYaz(o.tutar); odemeKontrol(); }
   else odemeDoldur(false);
