@@ -373,7 +373,7 @@ function ciz(){
     const evler = canli(veri.evler).filter(e => e.sirket === s.id);
     return `<div class="skart">
       <h3>${ik("bina")}<span>${kacis(s.ad)}</span><button class="link" onclick="sirketAc('${s.id}')">Modifier</button></h3>
-      <div class="bilgi">${kacis(s.tur)}${s.adres?" · "+kacis(s.adres):""}${s.gerant?"<br>Gérant(e) : "+kacis(s.gerant):""}${s.imza?" · "+ik("imza")+" signature":""}</div>
+      <div class="bilgi">${kacis(s.tur)}${s.adres?" · "+kacis(s.adres):""}${s.gerant?"<br>Gérant(e) : "+kacis(s.gerant):""}</div>
       ${evler.map(e => {
         const ks = canli(veri.kiracilar).filter(k => k.ev === e.id).sort((a,b) => !!a.sortie - !!b.sortie);
         return `<div class="ev">
@@ -421,10 +421,7 @@ function sirketAc(id){
     <div class="iki"><div><label>Ville (« Fait à »)</label><input id="sLieu" value="${kacis(s.lieu)}" placeholder="Oudon"></div>
     <div><label>SIRET (facultatif)</label><input id="sSiret" value="${kacis(s.siret)}"></div></div>
     <label>Gérant(e) — nom sur le document (facultatif)</label><input id="sGerant" value="${kacis(s.gerant)}" placeholder="ex. Gurbet YILMAZ">
-    <label>Signature / cachet (image, facultatif)</label>
-    <input type="file" id="sImza" accept="image/*" onchange="imzaSec(this)">
-    <div id="imzaYer">${imzaGecici ? `<img class="imzaOn" src="${imzaGecici.d}"><button class="link" onclick="imzaGecici=null;al('imzaYer').innerHTML=''">Retirer l'image</button>` : ""}</div>
-    <div class="acik2" style="margin-top:4px">Sans image, un espace « Signature et cachet » est laissé pour signer à la main.</div>
+    <div class="acik2" style="margin-top:8px">Les documents portent un tampon « PAYÉ » : aucune signature n'est nécessaire.</div>
     ${dugmeler(id && !canli(veri.evler).some(e => e.sirket === id) ? `sirketSil('${id}')` : "")}`,
   () => {
     if (!deger("sAd")) return hata("Indiquez le nom de la société.");
@@ -632,101 +629,140 @@ const ilkGun = ym => `01/${ym.slice(5,7)}/${ym.slice(0,4)}`;
 const sonGun = ym => { const [y,m] = ym.split("-").map(Number); return `${new Date(y, m, 0).getDate()}/${ym.slice(5,7)}/${y}`; };
 const tarihUzun = s => { const [y,m,d] = s.split("-"); return `${+d === 1 ? "1er" : +d} ${AYLAR[+m-1]} ${y}`; };
 
-function pdfUret(id){
+// logo par société (fichier du site) — chargé une fois puis gardé en mémoire
+const LOGOLAR = { sci: "logo-nesli-asli.jpg" };
+const logoBellek = {};
+async function logoAl(sirketId){
+  const yol = LOGOLAR[sirketId]; if (!yol) return null;
+  if (yol in logoBellek) return logoBellek[yol];
+  try {
+    const blob = await (await fetch(yol)).blob();
+    const d = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = d; });
+    return logoBellek[yol] = { d, w: im.naturalWidth, h: im.naturalHeight };
+  } catch (e) { return logoBellek[yol] = null; }
+}
+const adresSatir = a => String(a || "").split(",").map(x => x.trim()).filter(x => x && !/^france$/i.test(x));
+
+async function pdfUret(id){
   if (!window.jspdf) { alert("Le module PDF n'est pas chargé (connexion internet ?)."); return; }
   const o = bul("odemeler", id), s = o.snap, model = veri.ayar.model;
   const due = o.loyer + o.charges, kismi = o.tutar < due - 0.005;
   const tip = kismi ? "recu" : model;
+  const logo = await logoAl(o.sirket);
   const doc = new jspdf.jsPDF({ unit:"mm", format:"a4" });
-  const W = 210, M = 22, IW = W - 2*M;
-  let y = 24;
-  const yaz = (t, x, opt) => doc.text(P(t), x, y, opt);
-  const paragraf = (t, size = 11) => {
-    doc.setFontSize(size);
-    const satir = doc.splitTextToSize(P(t), IW);
-    doc.text(satir, M, y, { lineHeightFactor:1.45 });
-    y += satir.length * size * 0.3528 * 1.45 + 3;
-  };
+  const W = 210, M = 18, SAG = 112, SON = W - M;
+  const LAC = [27,42,74], GRI = [228,229,233], YAZI = [28,28,28], SOLUK = [95,95,95];
+  const yaz = (t, x, y, opt) => doc.text(P(t), x, y, opt);
+  const font = (st, size, renk = YAZI) => { doc.setFont("helvetica", st); doc.setFontSize(size); doc.setTextColor(...renk); };
+  const serit = (t, x, y, w) => { doc.setFillColor(...GRI); doc.rect(x, y - 4.8, w, 6.8, "F"); font("normal", 10.5, [45,45,45]); yaz(t, x + 2.5, y); };
+  const k = s.kiraci, e = k.civ === "Monsieur" ? "" : "e";
+  const kiraciAdi = `${k.civ} ${k.prenom || ""} ${(k.nom || "").toUpperCase()}`.replace(/\s+/g, " ").trim();
+  const donemAd = ayAdi(o.donem).replace(/^./, c => c.toUpperCase());
 
-  // en-tete societe
-  doc.setFont("helvetica","bold"); doc.setFontSize(17); yaz(s.sirket.ad, W/2, { align:"center" }); y += 6;
-  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(90);
-  if (s.sirket.tur) { yaz(s.sirket.tur, W/2, { align:"center" }); y += 4.8; }
-  if (s.sirket.adres) { yaz("Adresse : " + s.sirket.adres, W/2, { align:"center" }); y += 4.8; }
-  if (s.sirket.siret) { yaz("SIRET : " + s.sirket.siret, W/2, { align:"center" }); y += 4.8; }
-  doc.setDrawColor(210); doc.line(M, y, W - M, y); y += 16;
+  // --- en-tête gauche : logo + bailleur
+  let ys = 14;
+  if (logo) { const h = 38, w = h * logo.w / logo.h; doc.addImage(logo.d, "JPEG", M, ys, w, h); ys += h + 6; }
+  else ys += 6;
+  font("bold", 12); yaz(s.sirket.ad, M, ys); ys += 5.4;
+  font("normal", 9.5, SOLUK);
+  if (s.sirket.tur) { yaz(s.sirket.tur, M, ys); ys += 4.6; }
+  for (const x of adresSatir(s.sirket.adres)) { yaz(x, M, ys); ys += 4.6; }
+  if (s.sirket.siret) { yaz("SIRET : " + s.sirket.siret, M, ys); ys += 4.6; }
+  if (s.sirket.gerant) { yaz("Gérant(e) : " + s.sirket.gerant, M, ys); ys += 4.6; }
 
-  // titre
-  doc.setTextColor(20); doc.setFont("helvetica","bold"); doc.setFontSize(19);
-  yaz(tip === "recu" ? "REÇU DE PAIEMENT PARTIEL" : tip === "attestation" ? "ATTESTATION DE LOYER" : "QUITTANCE DE LOYER", W/2, { align:"center" }); y += 7;
-  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(110);
-  yaz(`N° ${o.no}  ·  Période : ${ayAdi(o.donem)}`, W/2, { align:"center" }); y += 14;
-  doc.setTextColor(20);
+  // --- en-tête droite : titre + destinataire
+  let yr = 22;
+  font("bold", 19, LAC); yaz(tip === "recu" ? "REÇU DE PAIEMENT" : tip === "attestation" ? "ATTESTATION DE LOYER" : "QUITTANCE DE LOYER", SAG, yr); yr += 7;
+  font("normal", 10, SOLUK); yaz(`N° ${o.no}`, SAG, yr); yr += 5; yaz(`Éditée le : ${tarihUzun(bugun())}`, SAG, yr); yr += 16;
+  font("bold", 11); yaz(kiraciAdi, SAG, yr); yr += 5.2;
+  font("normal", 10.5); for (const x of adresSatir(s.ev.adres)) { yaz(x, SAG, yr); yr += 5; }
 
-  // texte
-  const imzalayan = s.sirket.gerant ? `Je soussigné(e) ${s.sirket.gerant}, représentant(e) légal(e)` : "Je soussigné, représentant légal";
-  const e = s.kiraci.civ === "Monsieur" ? "" : "e";   // accord : né / née, acquitté / acquittée
-  const kiraci = kisiAd(s.kiraci) + (veri.ayar.dogum && s.kiraci.naissance ? `, né${e} le ${tarihFr(s.kiraci.naissance)}` : "");
-  const konut = `${s.ev.adres}${s.ev.detay ? " (" + s.ev.detay + ")" : ""}`;
-  const tutarYazi = `${sayiYaz(o.tutar)} Euros (${euroLettres(o.tutar)})`;
-  doc.setFont("helvetica","normal");
-  if (tip === "attestation") {
-    paragraf(`${imzalayan} de la société ${s.sirket.ad}, propriétaire du logement désigné ci-dessous, atteste par la présente que :`);
-    y += 2;
-    paragraf(`${kiraci}, locataire du logement situé au ${konut}, s'est acquitté${e} du paiement de son loyer pour le mois de ${ayAdi(o.donem)}.`);
-  } else if (tip === "quittance") {
-    paragraf(`${imzalayan} de la société ${s.sirket.ad}, bailleur du logement situé au ${konut}, déclare avoir reçu de ${kiraci}, locataire, la somme de ${tutarYazi} au titre du paiement du loyer et des charges pour la période du ${ilkGun(o.donem)} au ${sonGun(o.donem)}, et lui en donne quittance, sous réserve de tous mes droits.`);
-  } else {
-    paragraf(`${imzalayan} de la société ${s.sirket.ad}, bailleur du logement situé au ${konut}, déclare avoir reçu de ${kiraci}, locataire, la somme de ${tutarYazi} à titre de paiement partiel du loyer et des charges pour la période du ${ilkGun(o.donem)} au ${sonGun(o.donem)}.`);
-  }
-  y += 6;
+  // --- période / bien loué
+  let y = Math.max(ys, yr) + 12;
+  serit("Période", M, y, 82); serit("Bien loué", SAG - 4, y, SON - SAG + 4);
+  y += 6.5;
+  font("bold", 10.5); yaz(donemAd, M + 2.5, y);
+  font("normal", 10); let yb = y;
+  for (const x of [s.ev.detay, ...adresSatir(s.ev.adres)].filter(Boolean)) { yaz(x, SAG - 1.5, yb); yb += 4.8; }
+  y = Math.max(y + 6, yb) + 7;
 
-  // tableau des montants
-  const satirlar = tip === "attestation"
-    ? [["Montant perçu", tutarYazi], ["Mode de règlement", o.mod], ["Période concernée", ayAdi(o.donem).replace(/^./, c => c.toUpperCase())], ["Date du paiement", tarihFr(o.tarih)]]
-    : [["Loyer hors charges", sayiYaz(o.loyer) + " Euros"], ["Provision pour charges", sayiYaz(o.charges) + " Euros"],
-       ["Total dû pour la période", sayiYaz(due) + " Euros"], ["Montant reçu", sayiYaz(o.tutar) + " Euros"],
-       ...(tip === "recu" ? [["Reste dû", sayiYaz(due - o.tutar) + " Euros"]] : []),
-       ["Mode de règlement", o.mod], ["Date du paiement", tarihFr(o.tarih)]];
-  doc.setFontSize(11);
-  const kutuY = y - 5;
-  for (const [a, b] of satirlar) {
-    const vurgu = /^(Montant reçu|Montant perçu|Reste dû)$/.test(a);
-    doc.setFont("helvetica", vurgu ? "bold" : "normal");
-    yaz(a + " :", M + 4);
-    const v = doc.splitTextToSize(P(b), IW - 70);
-    doc.text(v, M + 66, y);
-    y += 7 * v.length;
-  }
-  doc.setDrawColor(200); doc.roundedRect(M, kutuY, IW, y - kutuY - 2, 2, 2);
+  // --- locataire + message + reste dû
+  const resteDu = Math.max(0, due - o.tutar);
+  doc.setFillColor(...GRI); doc.rect(SON - 46, y - 4.8, 46, 6.8, "F");
+  font("normal", 9.5, [45,45,45]); yaz("Reste dû", SON - 23, y, { align:"center" });
+  font("bold", 11, resteDu > 0.005 ? [156,60,30] : YAZI); yaz(sayiYaz(resteDu) + " Euros", SON - 23, y + 7, { align:"center" });
+  const kimlik = kiraciAdi + (veri.ayar.dogum && k.naissance ? `, né${e} le ${tarihFr(k.naissance)}` : "");
+  font("normal", 10); yaz(kimlik, M, y); y += 6.5;
+  const mesaj = tip === "recu"
+    ? "Suite à votre règlement partiel, nous vous transmettons ce reçu. Il ne vaut pas quittance."
+    : tip === "attestation"
+      ? `Nous attestons que ${kiraciAdi}, locataire du logement désigné ci-dessus, s'est acquitté${e} du paiement de son loyer pour le mois de ${ayAdi(o.donem)}.`
+      : "Suite à votre règlement, nous vous transmettons votre quittance de loyer.";
+  const mSatir = doc.splitTextToSize(P(mesaj), SON - 52 - M);
+  doc.text(mSatir, M, y, { lineHeightFactor:1.4 }); y += mSatir.length * 4.9 + 9;
+
+  // --- désignation
+  serit("Désignation", M, y, SON - M); font("normal", 10.5, [45,45,45]); yaz("Montant (Euros)", SON - 2.5, y, { align:"right" });
   y += 8;
+  const per = `Période : ${ilkGun(o.donem)} / ${sonGun(o.donem)}`;
+  const kalemler = [[`Loyer - ${per}`, o.loyer], ...(o.charges ? [[`Provision pour charges - ${per}`, o.charges]] : [])];
+  font("normal", 10);
+  for (const [ad, v] of kalemler) { yaz(ad, M + 2.5, y); yaz(sayiYaz(v), SON - 2.5, y, { align:"right" }); y += 7; }
+  doc.setFillColor(...LAC); doc.rect(SAG - 4, y - 4.8, SON - SAG + 4, 7.5, "F");
+  font("bold", 10.5, [255,255,255]); yaz("TOTAL (Euros)", SAG, y); yaz(sayiYaz(due), SON - 2.5, y, { align:"right" });
+  y += 20;
 
-  // mentions
-  doc.setFont("helvetica","normal"); doc.setTextColor(80);
-  if (tip === "quittance") paragraf("Cette quittance annule tous les reçus qui auraient pu être établis précédemment en cas de paiement partiel du montant du présent terme. Elle est délivrée gratuitement, conformément à l'article 21 de la loi n° 89-462 du 6 juillet 1989.", 9.5);
-  else if (tip === "recu") paragraf("Le présent reçu ne vaut pas quittance. Une quittance sera délivrée après paiement intégral du terme.", 9.5);
-  else paragraf(`Cette attestation est délivrée à la demande de l'intéressé${e} pour servir et faire valoir ce que de droit.`, 9.5);
-  doc.setTextColor(20);
+  // --- paiements effectués
+  const PW = 88;
+  serit("Paiements effectués", M, y, PW); y += 6.5;
+  font("bold", 9); yaz("Date", M + 2.5, y); yaz("Mode", M + 30, y); yaz("Montant", M + PW - 2.5, y, { align:"right" }); y += 5.5;
+  font("normal", 9.5); yaz(tarihFr(o.tarih), M + 2.5, y); yaz(o.mod || "", M + 30, y); yaz(sayiYaz(o.tutar), M + PW - 2.5, y, { align:"right" }); y += 3;
+  doc.setFillColor(...GRI); doc.rect(M + 26, y, PW - 26, 6.5, "F");
+  font("bold", 9.5); yaz("TOTAL (Euros)", M + 30, y + 4.6); yaz(sayiYaz(o.tutar), M + PW - 2.5, y + 4.6, { align:"right" });
+  const tabloOrta = y - 6;
+  y += 14;
+  font("normal", 10); yaz(`Fait à ${s.sirket.lieu || "Oudon"}, le ${tarihUzun(o.tarih)}`, M, y);
 
-  // fait a / signature
-  y = Math.max(y + 8, 205);
-  doc.setFontSize(11);
-  yaz(`Fait à ${s.sirket.lieu || "Oudon"}, le ${tarihUzun(o.tarih)}`, W - M, { align:"right" }); y += 6;
-  yaz(`Le Bailleur (${s.sirket.ad})`, W - M, { align:"right" }); y += 6;
-  const imza = (bul("sirketler", o.sirket) || {}).imza;
-  if (imza) {
-    const h = 28, w = Math.min(70, h * imza.w / imza.h);
-    doc.addImage(imza.d, "PNG", W - M - w, y, w, h); y += h + 4;
-  } else {
-    doc.setFontSize(9); doc.setTextColor(140); y += 22; yaz("Signature et cachet", W - M, { align:"right" });
-  }
+  // --- tampon « PAYÉ » (remplace la signature)
+  damga(doc, 152, tabloOrta, kismi ? "REÇU" : "PAYÉ", kismi ? `paiement partiel · ${tarihFr(o.tarih)}` : `le ${tarihFr(o.tarih)}`, kismi ? [190,110,20] : [46,125,50]);
 
-  // pied de page
-  doc.setFontSize(8); doc.setTextColor(150);
-  doc.text(P(`${s.sirket.ad} · ${tip === "recu" ? "Reçu" : tip === "attestation" ? "Attestation" : "Quittance"} n° ${o.no}`), W/2, 287, { align:"center" });
+  // --- mentions
+  font("normal", 8, [70,70,70]);
+  const not = tip === "quittance"
+    ? "Clause de réserve : la présente quittance annule tout reçu remis à titre d'acompte sur les sommes indiquées ci-dessus. Elle ne concerne que la période visée et ne présume pas du paiement des termes antérieurs. Elle est délivrée gratuitement, conformément à l'article 21 de la loi n° 89-462 du 6 juillet 1989."
+    : tip === "recu"
+      ? "Le présent reçu ne vaut pas quittance. Une quittance sera délivrée après paiement intégral du terme."
+      : `Cette attestation est délivrée à la demande de l'intéressé${e} pour servir et faire valoir ce que de droit.`;
+  const nSatir = doc.splitTextToSize(P(not), SON - M);
+  doc.text(nSatir, M, Math.max(y + 18, 262), { lineHeightFactor:1.35 });
 
-  const ad = `${tip === "recu" ? "Recu" : tip === "attestation" ? "Attestation" : "Quittance"}_${o.donem}_${s.kiraci.nom}_${s.kiraci.prenom}`.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w-]+/g,"_");
+  // --- pied de page
+  font("normal", 8, [150,150,150]);
+  yaz(`${s.sirket.ad} · ${tip === "recu" ? "Reçu" : tip === "attestation" ? "Attestation" : "Quittance"} n° ${o.no}`, W/2, 287, { align:"center" });
+
+  const ad = `${tip === "recu" ? "Recu" : tip === "attestation" ? "Attestation" : "Quittance"}_${o.donem}_${k.nom}_${k.prenom}`.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w-]+/g,"_");
   doc.save(ad + ".pdf");
+}
+
+// tampon incliné : double cadre + mot + petite ligne (cx, cy = centre)
+function damga(doc, cx, cy, kelime, alt, renk){
+  const a = 12 * Math.PI / 180, ux = Math.cos(a), uy = -Math.sin(a), dx = Math.sin(a), dy = Math.cos(a);
+  const nokta = (x, y) => [cx + x*ux + y*dx, cy + x*uy + y*dy];
+  const cerceve = (bw, bh) => {
+    const p = [nokta(-bw,-bh), nokta(bw,-bh), nokta(bw,bh), nokta(-bw,bh)];
+    for (let i = 0; i < 4; i++) doc.line(p[i][0], p[i][1], p[(i+1)%4][0], p[(i+1)%4][1]);
+  };
+  doc.setDrawColor(...renk); doc.setLineWidth(1.1); cerceve(27, 12.5);
+  doc.setLineWidth(0.4); cerceve(24.5, 10);
+  const metin = (t, size, yOff) => {
+    doc.setFont("helvetica", "bold"); doc.setFontSize(size); doc.setTextColor(...renk);
+    const tw = doc.getTextWidth(P(t)), [bx, by] = nokta(-tw/2, yOff);
+    doc.text(P(t), bx, by, { angle: 12 });
+  };
+  metin(kelime, 26, 2.2);
+  metin(alt, 8.5, 7.4);
+  doc.setLineWidth(0.2); doc.setDrawColor(0);
 }
 
 // ============================================================================
