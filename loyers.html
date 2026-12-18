@@ -160,6 +160,7 @@ html body{min-height:100vh;background-color:var(--bg);}
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700&family=Kalam:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="arsiv.css">
 <link rel="stylesheet" href="arsiv-ek.css">
+<link rel="stylesheet" href="bilan.css">
 </head>
 <body class="s-loyer">
 
@@ -184,6 +185,7 @@ html body{min-height:100vh;background-color:var(--bg);}
       <div class="buyuk r" id="oToplam">0,00 €</div>
       <div class="alt" id="oAlt"></div>
     </div>
+    <button class="btn ince bilanBtn" data-ik="belge" onclick="bilanAc()">Bilan</button>
     <button class="btn yes" data-ik="arti" onclick="odemeAc()">Loyer reçu</button>
   </div>
   <div class="okart fis"><div class="etk" data-ik="takvim">Ce mois-ci</div><div class="buyuk r" id="oBuAy">–</div><div class="alt" id="oBuAyAlt"></div></div>
@@ -240,6 +242,7 @@ html body{min-height:100vh;background-color:var(--bg);}
 </div>
 
 <script src="simgeler.js"></script>
+<script src="bilan.js"></script>
 <script>
 // ============================================================================
 //  VERI
@@ -885,6 +888,76 @@ function pinUnut(){
 ciz();
 durum("", "Connexion…");
 senkron();
+
+// ============================================================================
+//  BILAN DES LOYERS — secili yil icin sade ozet (okuma). Veriye dokunmaz.
+// ============================================================================
+function bilanAc(){
+  const Y = String(yil), simdi = new Date().getFullYear();
+  const satir = [];
+  for (const k of canli(veri.kiracilar)) {
+    const e = bul("evler", k.ev) || {};
+    let dus = 0, recu = 0, reste = 0, var_ = false; const gec = [];
+    for (let m = 1; m <= 12; m++) {
+      const ym = `${Y}-${String(m).padStart(2,"0")}`, d = ayDurum(k, ym);
+      if (d.tip === "yok" || d.tip === "gelecek") continue;
+      var_ = true; dus += d.borc; recu += d.odenen;
+      if (d.tip === "gecikti" || d.tip === "kismi") { reste += d.borc - d.odenen; gec.push({ ym, d }); }
+    }
+    if (var_) satir.push({ k, e, s: bul("sirketler", e.sirket) || { ad:"—" }, dus, recu, reste, gec });
+  }
+  const yilOd = canli(veri.odemeler).filter(o => (o.donem||"").startsWith(Y + "-")).sort((a,b) => (a.tarih + a.no).localeCompare(b.tarih + b.no));
+  const recuTop = yilOd.reduce((a,o) => a + o.tutar, 0);
+  const t = f => satir.reduce((a,x) => a + x[f], 0);
+  const resteTop = t("reste"), gecSay = satir.reduce((a,x) => a + x.gec.length, 0);
+  const fark = recuTop - t("recu");
+  const kisaAy = ym => AYLAR[+ym.slice(5,7)-1];
+
+  const kiraciSat = satir.map(x => `<tr><td><b>${kacis(kisiAd(x.k))}</b>${x.k.sortie ? ` <span class="gri">(parti le ${tarihFr(x.k.sortie)})</span>` : ""}<br><span class="gri">${kacis(x.s.ad)}</span></td>
+    <td class="gizleTel">${kacis(x.e.detay || x.e.adres || "")}</td><td class="s">${para(x.dus)}</td><td class="s">${para(x.recu)}</td>
+    <td class="s ${x.reste > 0.005 ? "bKir" : ""}">${para(x.reste)}</td>
+    <td>${x.reste > 0.005 ? `<span class="etiket bKir">en retard</span><br><span class="gri">${x.gec.map(g => kisaAy(g.ym)).join(", ")}</span>` : `<span class="etiket bYes">à jour</span>`}</td></tr>`).join("");
+
+  const sirketler = [...new Set(satir.map(x => x.s.ad))];
+  const sirketSat = sirketler.map(ad => { const l = satir.filter(x => x.s.ad === ad);
+    return `<tr><td>${kacis(ad)}</td><td class="s">${l.length}</td><td class="s">${para(l.reduce((a,x) => a + x.recu, 0))}</td><td class="s ${l.some(x => x.reste > 0.005) ? "bKir" : ""}">${para(l.reduce((a,x) => a + x.reste, 0))}</td></tr>`; }).join("");
+
+  const impayes = satir.flatMap(x => x.gec.map(g => `<tr><td>${kacis(kisiAd(x.k))}</td><td>${ayAdi(g.ym)}</td>
+    <td>${g.d.tip === "kismi" ? `reçu ${para(g.d.odenen)} sur ${para(g.d.borc)}` : "rien reçu"}</td><td class="s bKir">${para(g.d.borc - g.d.odenen)}</td></tr>`)).join("");
+
+  const detay = yilOd.map(o => `<tr><td>${tarihFr(o.tarih)}</td><td class="gizleTel">${kacis(o.no)}</td><td>${kacis(kisiAd(o.snap.kiraci))}</td><td>${ayAdi(o.donem)}</td>
+    <td class="s">${para(o.tutar)}</td><td class="gizleTel">${kacis(o.mod)}</td></tr>`).join("");
+
+  const ozetCumle = resteTop > 0.005
+    ? `Il reste <b class="bKir">${para(resteTop)}</b> de loyers impayés (${gecSay} mois).`
+    : `Tous les loyers ${Number(Y) < simdi ? "de l'année" : "échus à ce jour"} sont payés.`;
+
+  bilanGoster(`
+    <div class="bBas"><div><h1>Bilan des loyers — ${Y}</h1><div class="bAlt">Loyers reçus et loyers impayés</div></div>
+      <div class="bTarih">${Number(Y) < simdi ? "Année complète" : "Situation au"}<b>${Number(Y) < simdi ? Y : bilanBugun()}</b></div></div>
+    <div class="ozetKutu"><div class="etk">En résumé</div>
+      <div class="buyukSayi">${para(recuTop)}</div>
+      <p>C'est le total des loyers (charges comprises) que j'ai reçus pour ${Y}.</p>
+      <p>${ozetCumle}</p></div>
+
+    <h2>Par locataire</h2>
+    ${satir.length ? `<table><thead><tr><th>Locataire</th><th class="gizleTel">Logement</th><th class="s">Loyers dus</th><th class="s">Reçu</th><th class="s">Reste à payer</th><th>État</th></tr></thead><tbody>
+      ${kiraciSat}
+      ${fark > 0.005 ? `<tr><td colspan="2" class="gri">Autres paiements (locataires supprimés)</td><td></td><td class="s">${para(fark)}</td><td></td><td></td></tr>` : ""}
+      <tr class="top"><td>Total</td><td class="gizleTel"></td><td class="s">${para(t("dus"))}</td><td class="s">${para(recuTop)}</td><td class="s">${para(resteTop)}</td><td></td></tr>
+    </tbody></table>` : `<div class="bos">Aucun locataire pour ${Y}.</div>`}
+
+    ${sirketler.length > 0 ? `<h2>Par société</h2><table><thead><tr><th>Société</th><th class="s">Locataires</th><th class="s">Reçu</th><th class="s">Reste à payer</th></tr></thead><tbody>${sirketSat}</tbody></table>` : ""}
+
+    <h2>Mois impayés</h2>
+    ${impayes ? `<table><thead><tr><th>Locataire</th><th>Mois</th><th>Situation</th><th class="s">Manque</th></tr></thead><tbody>${impayes}</tbody></table>` : `<div class="bos">Aucun mois impayé.</div>`}
+
+    <div class="ayrinti"><h2>Détail des paiements reçus (${yilOd.length})</h2>
+    ${yilOd.length ? `<table><thead><tr><th>Payé le</th><th class="gizleTel">N°</th><th>Locataire</th><th>Période</th><th class="s">Montant</th><th class="gizleTel">Mode</th></tr></thead><tbody>${detay}</tbody></table>` : `<div class="bos">Aucun paiement.</div>`}</div>
+
+    <div class="not"><b>Comment lire ce bilan :</b> « Loyers dus » = loyer + charges de chaque mois de ${Y} déjà commencé où le locataire occupait le logement.
+      « Reste à payer » = ce qui manque sur ces mois. Les mois à venir ne sont pas comptés.</div>`);
+}
 </script>
 </body>
 </html>

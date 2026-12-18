@@ -1,0 +1,66 @@
+/* ============================================================================
+   BILAN — Prêts ve Loyers icin sade, beyaz "A4" ozet sayfasi.
+   Temadan bagimsizdir; yazdirirken sadece bu sayfa cikar.
+   ============================================================================ */
+.bilanPerde{position:fixed;inset:0;z-index:40;background:#2b2622e6;display:none;overflow-y:auto;padding:0 16px 40px}
+.bilanPerde.acik{display:block}
+.bilanAraclar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 0;margin:0 -16px;background:#2b2622;box-shadow:0 6px 14px -6px #0008;
+  font:600 13px/1.3 "Inter Tight",system-ui,sans-serif;color:#fff}
+.bilanAraclar button{border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer;background:#fff;color:#222}
+.bilanAraclar button.ana{background:#e8541c;color:#fff}
+.bilanAraclar label{display:inline-flex;align-items:center;gap:6px;background:#ffffff1f;padding:8px 12px;border-radius:8px;cursor:pointer}
+.bilanAraclar label input{width:auto;margin:0}
+
+.bilanKagit{width:min(820px,100%);margin:6px auto 0;background:#fff;color:#1d1d1b;padding:48px 56px 44px;box-shadow:0 30px 60px -20px #000c;
+  font:14px/1.5 "Inter Tight",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.bilanKagit *{box-sizing:border-box}
+.bilanKagit .bBas{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #1d1d1b;padding-bottom:14px}
+.bilanKagit h1{font:700 28px/1.15 Georgia,"Times New Roman",serif;margin:0}
+.bilanKagit .bAlt{color:#555;margin-top:4px}
+.bilanKagit .bTarih{text-align:right;color:#555;font-size:12px;white-space:nowrap}
+.bilanKagit .bTarih b{display:block;color:#1d1d1b;font-size:14px}
+.bilanKagit .ozetKutu{margin:22px 0 6px;padding:16px 18px;border:1.5px solid #1d1d1b;border-radius:6px;background:#faf8f3}
+.bilanKagit .ozetKutu .etk{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#777;margin-bottom:4px}
+.bilanKagit .ozetKutu p{margin:4px 0;font-size:16px}
+.bilanKagit .ozetKutu .buyukSayi{font:700 34px/1.1 Georgia,serif;margin:4px 0 6px}
+.bilanKagit h2{font:700 13px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:28px 0 8px;padding-bottom:6px;border-bottom:1px solid #ccc;color:#333}
+.bilanKagit table{width:100%;border-collapse:collapse;font-size:13.5px}
+.bilanKagit th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#666;padding:6px 8px;border-bottom:1.5px solid #1d1d1b}
+.bilanKagit td{padding:7px 8px;border-bottom:1px solid #e3e0d8;vertical-align:top}
+.bilanKagit .s{text-align:right;white-space:nowrap}
+.bilanKagit tr.top td{font-weight:700;border-top:1.5px solid #1d1d1b;border-bottom:3px double #1d1d1b;background:#faf8f3}
+.bilanKagit tr.ara td{font-weight:600}
+.bilanKagit .bYes{color:#1f6b3a} .bilanKagit .bKir{color:#b3261e} .bilanKagit .gri{color:#777}
+.bilanKagit .etiket{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.bilanKagit .not{margin-top:26px;padding-top:12px;border-top:1px dashed #bbb;font-size:12px;color:#555}
+.bilanKagit .not b{color:#333}
+.bilanKagit .bos{color:#777;font-style:italic;padding:8px 0}
+.bilanKagit.ayrintiYok .ayrinti{display:none}
+/* sayfa temalarinin kurallari bilanin icine sizmasin */
+.bilanKagit .etk{font-family:"Inter Tight",system-ui,sans-serif!important;font-size:11px!important;font-weight:700!important;letter-spacing:.12em!important;color:#777!important}
+.bilanKagit .bos{font-family:"Inter Tight",system-ui,sans-serif!important;font-size:13px!important;text-align:left!important}
+
+@media (max-width:640px){
+  .bilanPerde{padding:0 0 30px}
+  .bilanAraclar{margin:0}
+  .bilanKagit{padding:26px 16px 24px}
+  .bilanKagit h1{font-size:22px}
+  .bilanKagit .bBas{flex-direction:column;gap:6px}
+  .bilanKagit .bTarih{text-align:left}
+  .bilanKagit table{font-size:12px}
+  .bilanKagit th,.bilanKagit td{padding:6px 4px}
+  .bilanKagit .gizleTel{display:none}
+}
+
+/* yazdirma: sadece bilan sayfasi */
+@media print{
+  @page{size:A4;margin:14mm}
+  body.bilanAcik > *:not(.bilanPerde){display:none!important}
+  body.bilanAcik{background:#fff!important;padding:0!important}
+  html:has(body.bilanAcik){background:#fff!important}
+  body.bilanAcik .bilanPerde{position:static!important;display:block!important;background:none!important;padding:0!important;overflow:visible!important}
+  body.bilanAcik .bilanAraclar{display:none!important}
+  body.bilanAcik .bilanKagit{width:auto!important;margin:0!important;padding:0!important;box-shadow:none!important;font-size:12px}
+  .bilanKagit tr{break-inside:avoid}
+  .bilanKagit h2{break-after:avoid}
+}

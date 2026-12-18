@@ -149,6 +149,7 @@ html body{min-height:100vh;background-color:var(--bg);}
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700&family=Kalam:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="arsiv.css">
 <link rel="stylesheet" href="arsiv-ek.css">
+<link rel="stylesheet" href="bilan.css">
 </head>
 <body class="s-pret">
 
@@ -172,6 +173,7 @@ html body{min-height:100vh;background-color:var(--bg);}
     <div class="alt r" id="genelAlt"></div>
   </div>
   <div class="dugmeGrup">
+    <button class="btn ince bilanBtn" data-ik="belge" onclick="bilanAc()">Bilan</button>
     <button class="btn pret" data-ik="pret" onclick="formAc(null,'pret')">Nouveau prêt</button>
     <button class="btn fatura" data-ik="fatura" onclick="formAc(null,'fatura')">Facture payée</button>
     <button class="btn geri" data-ik="geri" onclick="formAc(null,'geri')">Remboursement</button>
@@ -244,6 +246,7 @@ html body{min-height:100vh;background-color:var(--bg);}
 </div>
 
 <script src="simgeler.js"></script>
+<script src="bilan.js"></script>
 <script>
 // ============================================================================
 //  AYARLAR
@@ -534,6 +537,68 @@ function pinUnut(){
 ciz();
 durum("", "Connexion…");
 senkron();
+
+// ============================================================================
+//  BILAN DES PRETS — sade ozet (okuma). Veriye dokunmaz.
+// ============================================================================
+function bilanAc(){
+  const hs = aktifler().slice().sort(sirala);
+  const g = ozet("");
+  const oz = SIRKETLER.map(s => ({ s, o: ozet(s.id) }));
+  const cumle = ({ s, o }) => o.kalan > 0.005 ? `<b>${kacis(s.ad)}</b> me doit <b>${para(o.kalan)}</b>`
+    : o.kalan < -0.005 ? `<b>${kacis(s.ad)}</b> m'a remboursé <b>${para(-o.kalan)}</b> de trop`
+    : `<b>${kacis(s.ad)}</b> ne me doit plus rien`;
+  const sat = (ad, f, cls) => `<tr class="${cls||""}"><td>${ad}</td>${oz.map(x => `<td class="s">${para(f(x.o))}</td>`).join("")}<td class="s">${para(f(g))}</td></tr>`;
+
+  // annee par annee
+  const yillar = [...new Set(hs.map(h => h.tarih.slice(0,4)))].sort();
+  const buYil = String(new Date().getFullYear());
+  let kum = 0;
+  const yilSat = yillar.map(y => {
+    const yh = hs.filter(h => h.tarih.startsWith(y));
+    const t = tur => yh.filter(h => h.tur === tur).reduce((a,h) => a + h.tutar, 0);
+    kum += t("pret") + t("fatura") - t("geri");
+    return `<tr><td><b>${y}</b></td><td class="s">${para(t("pret"))}</td><td class="s">${para(t("fatura"))}</td><td class="s">${para(t("geri"))}</td>
+      <td class="s"><b>${para(kum)}</b> <span class="gri">${y === buYil ? "aujourd'hui" : "au 31/12"}</span></td></tr>`;
+  }).join("");
+
+  // detail
+  const bak = {};
+  const islem = h => h.tur === "pret" ? "Prêt d'argent"
+    : h.tur === "fatura" ? `Facture payée${h.konu ? " : " + kacis(h.konu) : ""}${h.kime && h.kime !== h.konu ? " (" + kacis(h.kime) + ")" : ""}`
+    : "Remboursement reçu";
+  const detay = hs.map(h => {
+    bak[h.sirket] = (bak[h.sirket] || 0) + (borcMu(h.tur) ? h.tutar : -h.tutar);
+    return `<tr><td>${tarihYaz(h.tarih)}</td><td>${kacis(sirketBul(h.sirket).ad)}</td><td>${islem(h)}${h.not ? ` <span class="gri">— ${kacis(h.not)}</span>` : ""}</td>
+      <td class="s ${borcMu(h.tur) ? "" : "bYes"}">${borcMu(h.tur) ? "+" : "−"} ${para(h.tutar)}</td><td class="s gizleTel">${para(bak[h.sirket])}</td></tr>`;
+  }).reverse().join("");
+
+  bilanGoster(`
+    <div class="bBas"><div><h1>Bilan des prêts</h1><div class="bAlt">Ce que les sociétés me doivent</div></div>
+      <div class="bTarih">Situation au<b>${bilanBugun()}</b></div></div>
+    <div class="ozetKutu"><div class="etk">En résumé</div>
+      <div class="buyukSayi">${para(g.kalan)}</div>
+      <p>C'est la somme que les sociétés doivent encore me rembourser au total.</p>
+      <p>${oz.map(cumle).join(" · ")}.</p></div>
+
+    <h2>Par société</h2>
+    <table><thead><tr><th></th>${oz.map(x => `<th class="s">${kacis(x.s.ad)}</th>`).join("")}<th class="s">Total</th></tr></thead><tbody>
+      ${sat("Argent que j'ai prêté", o => o.verilen)}
+      ${sat("Factures que j'ai payées pour elle", o => o.fatura)}
+      ${sat("<b>Total avancé</b>", o => o.borc, "ara")}
+      ${sat("Déjà remboursé", o => o.donen)}
+      ${sat("Reste à me rembourser", o => o.kalan, "top")}
+    </tbody></table>
+
+    <h2>Année par année</h2>
+    ${yillar.length ? `<table><thead><tr><th>Année</th><th class="s">Prêté</th><th class="s">Factures payées</th><th class="s">Remboursé</th><th class="s">Reste dû</th></tr></thead><tbody>${yilSat}</tbody></table>` : `<div class="bos">Aucun mouvement.</div>`}
+
+    <div class="ayrinti"><h2>Détail des mouvements (${hs.length})</h2>
+    ${hs.length ? `<table><thead><tr><th>Date</th><th>Société</th><th>Opération</th><th class="s">Montant</th><th class="s gizleTel">Reste dû</th></tr></thead><tbody>${detay}</tbody></table>` : `<div class="bos">Aucun mouvement.</div>`}</div>
+
+    <div class="not"><b>Comment lire ce bilan :</b> « Total avancé » = l'argent que j'ai prêté + les factures que j'ai payées à la place de la société.
+      « Reste à me rembourser » = total avancé − ce que la société m'a déjà rendu. Dans le détail, « + » augmente la dette de la société, « − » la diminue.</div>`);
+}
 </script>
 </body>
 </html>
