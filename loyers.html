@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-tema="archives">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#eef0dc">
-<title>Loyers</title>
+<meta name="theme-color" content="#cfc8b8">
+<title>03 · Loyers — Trésorerie</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -155,22 +155,29 @@ button,input,select,textarea{font:inherit;color:inherit}
 html{background:#eef0dc}
 html body{min-height:100vh;background-color:var(--bg);}
 </style>
+<script src="tema.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700&family=Kalam:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arsiv.css">
+<link rel="stylesheet" href="arsiv-ek.css">
 </head>
-<body>
+<body class="s-loyer">
 
 <div class="ust">
+  <a class="marka" href="./"><i>€</i>Trésorerie</a>
   <nav class="sekmeler">
-    <a href="./" data-ik="kasa">Caisse</a>
-    <a href="prets.html" data-ik="el">Prêts</a>
-    <a class="aktif" href="#" data-ik="ev">Loyers</a>
+    <a href="caisse.html"><b>01</b>Caisse</a>
+    <a href="prets.html"><b>02</b>Prêts</a>
+    <a class="aktif" href="loyers.html"><b>03</b>Loyers</a>
   </nav>
   <div class="bosluk"></div>
   <select id="yilSec" onchange="yil=+this.value;ciz()"></select>
+  <div class="temaSec"></div>
   <div class="durum"><span class="nokta" id="nokta"></span><span id="durumYazi">…</span></div>
 </div>
 
 <div class="ozet">
-  <div class="okart ana">
+  <div class="okart fis ana">
     <span class="ikr b" data-ik="ev" style="color:var(--yes);background:var(--yesA)"></span>
     <div style="flex:1;min-width:200px">
       <div class="etk" id="oBaslik">Loyers encaissés</div>
@@ -179,18 +186,18 @@ html body{min-height:100vh;background-color:var(--bg);}
     </div>
     <button class="btn yes" data-ik="arti" onclick="odemeAc()">Loyer reçu</button>
   </div>
-  <div class="okart"><div class="etk" data-ik="takvim">Ce mois-ci</div><div class="buyuk r" id="oBuAy">–</div><div class="alt" id="oBuAyAlt"></div></div>
-  <div class="okart"><div class="etk" data-ik="uyari">Impayés</div><div class="buyuk r" id="oGecik">0</div><div class="alt" id="oGecikAlt">mois en retard</div></div>
+  <div class="okart fis"><div class="etk" data-ik="takvim">Ce mois-ci</div><div class="buyuk r" id="oBuAy">–</div><div class="alt" id="oBuAyAlt"></div></div>
+  <div class="okart fis"><div class="etk" data-ik="uyari">Impayés</div><div class="buyuk r" id="oGecik">0</div><div class="alt" id="oGecikAlt">mois en retard</div></div>
 </div>
 
 <div class="bolum">
   <h2 data-ik="izgara"><span id="izgaraBaslik">Loyers par locataire</span></h2>
   <div class="lejant"><span><i style="background:var(--yesA);border:1px solid var(--yes)"></i>payé</span><span><i style="background:var(--sarA);border:1px solid var(--sar)"></i>partiel</span><span><i style="background:var(--kirA);border:1px solid var(--kir)"></i>impayé</span><span><i style="background:var(--bg);border:1px solid var(--acik)"></i>à venir</span></div>
 </div>
-<div class="izgara" id="izgara"></div>
+<div class="izgara fis" id="izgara"></div>
 
 <div class="bolum"><h2 data-ik="gecmis">Historique des paiements</h2></div>
-<div class="tablo" id="gecmis"></div>
+<div class="tablo fis" id="gecmis"></div>
 
 <div class="bolum">
   <h2 data-ik="bina">Sociétés, logements et locataires</h2>
@@ -199,7 +206,7 @@ html body{min-height:100vh;background-color:var(--bg);}
 <div class="yonetim" id="yonetim"></div>
 
 <div class="bolum"><h2 data-ik="belge">Document</h2></div>
-<div class="okart" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:14px">
+<div class="okart fis belgeAyar" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:14px">
   <label>Modèle :
     <select id="ayModel" onchange="ayarDegis()">
       <option value="quittance">Quittance de loyer (recommandé)</option>
@@ -371,7 +378,7 @@ function ciz(){
   // gestion
   document.getElementById("yonetim").innerHTML = canli(veri.sirketler).map(s => {
     const evler = canli(veri.evler).filter(e => e.sirket === s.id);
-    return `<div class="skart">
+    return `<div class="skart fis">
       <h3>${ik("bina")}<span>${kacis(s.ad)}</span><button class="link" onclick="sirketAc('${s.id}')">Modifier</button></h3>
       <div class="bilgi">${kacis(s.tur)}${s.adres?" · "+kacis(s.adres):""}${s.gerant?"<br>Gérant(e) : "+kacis(s.gerant):""}</div>
       ${evler.map(e => {

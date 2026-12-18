@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr" data-tema="archives">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#cfc8b8">
+<title>01 · Caisse — Trésorerie</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="tema.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700&family=Kalam:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arsiv.css">
+</head>
+<body>
+<div class="sayfa">
+
+<div class="ust">
+  <a class="marka" href="./"><i>€</i>Trésorerie</a>
+  <nav class="sekmeler">
+    <a class="aktif" href="caisse.html"><b>01</b>Caisse</a>
+    <a href="prets.html"><b>02</b>Prêts</a>
+    <a href="loyers.html"><b>03</b>Loyers</a>
+  </nav>
+  <div class="bosluk"></div>
+  <select id="sezonSec" onchange="sezonDegis(this.value)"></select>
+  <div class="temaSec"></div>
+  <div class="durum"><span class="nokta" id="nokta"></span><span id="durumYazi">…</span></div>
+</div>
+
+<section class="sonuc fis" id="sonuc"></section>
+<div class="hizli" id="hizli"></div>
+
+<div class="bolum"><h2 data-ik="terazi" data-no="A">Le calcul</h2><span class="bolumNot">Réel − Théorique = Écart · touchez une ligne pour la modifier</span></div>
+<div class="iki">
+  <div class="kart fis g" id="kartG"></div>
+  <div class="kart fis o" id="kartO"></div>
+</div>
+
+<div class="bolum"><h2 data-ik="takvim" data-no="B">Mouvements mensuels</h2><button class="btn ince" data-ik="arti" onclick="yeniAc('yatirilan', buAy())">Ajouter un mouvement</button></div>
+<div class="aylar fis" id="aylar"></div>
+
+<details class="dahaFazla">
+  <summary data-ik="izgara">Outils · sauvegarde, Excel, saison</summary>
+  <div class="araclar">
+    <button data-ik="indir" onclick="yedekIndir()">Télécharger une sauvegarde</button>
+    <button data-ik="excel" onclick="csvIndir()">Exporter vers Excel</button>
+    <button data-ik="yukle" onclick="document.getElementById('dosya').click()">Restaurer une sauvegarde</button>
+    <button data-ik="takvimArti" onclick="yeniSezon()">Nouvelle saison</button>
+    <button data-ik="senkron" onclick="senkron()">Synchroniser</button>
+    <button data-ik="anahtar" onclick="pinUnut()">Oublier le PIN</button>
+    <input type="file" id="dosya" accept=".json,application/json" style="display:none" onchange="yedekYukle(this)">
+  </div>
+  <div class="yedekBilgi" id="yedekBilgi"></div>
+</details>
+<div class="dipnot">Chaque modification est enregistrée sur cet appareil et dans le cloud ; sans internet, elle est mise en attente. Rien n'est jamais effacé définitivement.</div>
+</div>
+
+<div class="perde" id="duzPerde" onclick="if(event.target===this)kapat()">
+  <div class="pencere">
+    <h3 id="duzBaslik"></h3>
+    <div class="aciklama" id="duzAciklama"></div>
+    <div id="turAlan"><div class="turlar" id="turlar"></div><select id="duzTur" style="display:none"></select></div>
+    <label>Montant (€)</label>
+    <input id="duzTutar" inputmode="decimal" autocomplete="off" placeholder="0,00" onkeydown="if(event.key==='Enter')duzKaydet()">
+    <div id="tarihAlan">
+      <div class="ikiAlan">
+        <div><label>Mois</label><input id="duzAy" type="month"></div>
+        <div><label>Jour</label><input id="duzGun" inputmode="numeric" placeholder="–" onkeydown="if(event.key==='Enter')duzKaydet()"></div>
+      </div>
+      <div class="gunler"><button type="button" onclick="gunSec(0)">Aujourd'hui</button><button type="button" onclick="gunSec(-1)">Hier</button></div>
+    </div>
+    <div class="hata" id="duzHata"></div>
+    <div class="dugmeler">
+      <button class="btn sil" id="duzSil" data-ik="cop" onclick="duzSil()">Supprimer</button>
+      <button class="btn ince" onclick="kapat()">Annuler</button>
+      <button class="btn" data-ik="kaydet" onclick="duzKaydet()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="perde" id="sayimPerde" onclick="if(event.target===this)sayimKapat()">
+  <div class="pencere sayim">
+    <div class="ic">
+      <h3 data-ik="kasa">Compter la caisse</h3>
+      <div class="aciklama">Montant libre + billets + rouleaux de pièces. Utilisez − / + ou tapez le nombre.</div>
+      <h4 data-ik="banknot">Billets · nombre</h4>
+      <div class="izg" id="sy_banknot"></div>
+      <h4 data-ik="bozuk">Rouleaux de pièces · nombre de rouleaux</h4>
+      <div class="izg" id="sy_rulo"></div>
+      <h4 data-ik="kalem">Montant libre (enveloppes, vrac…)</h4>
+      <div class="serbest"><input id="sy_serbest" inputmode="decimal" placeholder="0" autocomplete="off" oninput="sayimHesapla()"><span>€</span></div>
+    </div>
+    <div class="alt2">
+      <div class="toplamKutu"><span>Total compté</span><b id="sy_toplam">0,00 €</b></div>
+      <div class="onceki" id="sy_onceki"></div>
+      <div class="hata" id="sy_hata"></div>
+      <div class="dugmeler">
+        <button class="btn sil" id="sy_sil" data-ik="cop" onclick="sayimSil()">Supprimer</button>
+        <button class="btn ince" onclick="sayimKapat()">Annuler</button>
+        <button class="btn" data-ik="kaydet" onclick="sayimKaydet()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="perde" id="pinPerde">
+  <div class="pencere pin" style="text-align:center;max-width:340px">
+    <h3 data-ik="anahtar" style="justify-content:center">Code PIN</h3>
+    <input id="pinGiris" type="password" inputmode="numeric" autocomplete="off" style="margin-top:12px" onkeydown="if(event.key==='Enter')pinGonder()">
+    <div class="hata" id="pinHata"></div>
+    <div class="dugmeler"><button class="btn" onclick="pinGonder()">Entrer</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastYazi"></span><button id="toastGeri">Annuler</button></div>
+
+<script src="simgeler.js"></script>
+<script>
+// ============================================================================
+//  AYARLAR
+// ============================================================================
+const WORKER_URL = "https://kasa-data.w3ruslan-8c5.workers.dev";
+const LS_VERI = "kasaVeri", LS_BEKLE = "kasaBekliyor", LS_PIN = "kasaPin", LS_SEZON = "kasaSezon";
+
+// tek: son yazilan gecerli, toplanmaz. liste: aylara gore birikir
+const T = {
+  gecen:     { ad:"Reste de l'an dernier",   ik:"gecmis",   renk:"#5b6660", zemin:"#ebe8de", tek:true,  acik:"Espèces en caisse au début de l'année" },
+  yapilan:   { ad:"Réalisé cette année",     ik:"grafik",   renk:"#2c7a4c", zemin:"#e0efe4", tek:true,  acik:"Total à jour — la nouvelle valeur remplace l'ancienne" },
+  pmu:       { ad:"Caisse PMU",              ik:"nal",      renk:"#a2661a", zemin:"#f7ecd7", tek:false, acik:"Sur ordre du PMU (virement) : espèces prises dans la caisse PMU et mises dans la caisse générale" },
+  yatirilan: { ad:"Déposé en banque",        ik:"bankaGir", renk:"#2b5e79", zemin:"#e2edf2", tek:false, acik:"Espèces de la caisse déposées à la banque" },
+  cekilen:   { ad:"Retiré de la banque",     ik:"bankaCik", renk:"#b3432b", zemin:"#f9e4dd", tek:false, acik:"Monnaie retirée à la banque" },
+  kasa:      { ad:"En caisse actuellement",  ik:"kasa",     renk:"#16302a", zemin:"#efe6cf", tek:true,  acik:"Montant compté — la nouvelle valeur remplace l'ancienne" },
+  pmuVerdi:  { ad:"Versé par le PMU",        ik:"transfer", renk:"#6b4a8a", zemin:"#eee6f4", tek:false, acik:"Virement du PMU : espèces prises dans la caisse générale et mises dans la caisse PMU" },
+};
+const GEREKEN = [["","gecen"],["+","yapilan"],["+","pmu"]];
+const OLAN    = [["","yatirilan"],["−","cekilen"],["+","kasa"],["+","pmuVerdi"]];
+const LISTE   = ["pmu","yatirilan","cekilen","pmuVerdi"];
+const AYLAR = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const AYK = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+
+// ============================================================================
+//  VERI
+// ============================================================================
+function bosVeri(){ return { v:2, sezonlar:[], kayitlar:[] }; }
+function yukleYerel(){
+  try { const d = JSON.parse(localStorage.getItem(LS_VERI) || "null"); if (d && Array.isArray(d.kayitlar)) return d; } catch(e){}
+  return bosVeri();
+}
+let veri = yukleYerel();
+let aktifSezon = (()=>{ try { return localStorage.getItem(LS_SEZON) || ""; } catch(e){ return ""; } })();
+
+function yerelKaydet(){ try { localStorage.setItem(LS_VERI, JSON.stringify(veri)); } catch(e){} }
+function bekliyorMu(){ try { return localStorage.getItem(LS_BEKLE) === "1"; } catch(e){ return false; } }
+function bekliyor(v){ try { v ? localStorage.setItem(LS_BEKLE,"1") : localStorage.removeItem(LS_BEKLE); } catch(e){} }
+function yeniId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function simdi(){ return Date.now(); }
+function bugun(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function buAy(){ return bugun().slice(0,7); }
+
+function birlestir(a, b){
+  const tek = (x, y) => {
+    const m = new Map();
+    for (const r of [...(x||[]), ...(y||[])]) { const o = m.get(r.id); if (!o || (r.t||0) > (o.t||0)) m.set(r.id, r); }
+    return [...m.values()];
+  };
+  return { v:2, sezonlar: tek(a.sezonlar, b.sezonlar), kayitlar: tek(a.kayitlar, b.kayitlar) };
+}
+function ayni(a, b){
+  const imza = d => JSON.stringify([...d.sezonlar].sort((x,y)=>x.id<y.id?-1:1)) + JSON.stringify([...d.kayitlar].sort((x,y)=>x.id<y.id?-1:1));
+  return imza(a) === imza(b);
+}
+// eski surum: tek-degerli turlerde birden cok kayit varsa sezon basina tek kayda topla
+function duzenleVeri(){
+  let degisti = false;
+  for (const s of veri.sezonlar) for (const tur of ["gecen","yapilan","kasa"]) {
+    const sabitId = s.id + ":" + tur;
+    const eski = veri.kayitlar.filter(k => !k.sil && k.sezon === s.id && k.tur === tur && k.id !== sabitId);
+    if (!eski.length) continue;
+    const top = Math.round(eski.reduce((t,k) => t + k.tutar, 0)*100)/100;
+    const sabit = veri.kayitlar.find(k => k.id === sabitId);
+    if (sabit && !sabit.sil) { sabit.tutar = Math.round((sabit.tutar + top)*100)/100; sabit.t = simdi(); }
+    else {
+      veri.kayitlar = veri.kayitlar.filter(k => k.id !== sabitId);
+      const son = eski.map(k => k.tarih || (k.ay + "-01")).sort().pop();
+      veri.kayitlar.push({ id:sabitId, sezon:s.id, tur, tutar:top, tarih:son, t:simdi(), sil:false });
+    }
+    for (const k of eski) { k.sil = true; k.t = simdi(); }
+    degisti = true;
+  }
+  return degisti;
+}
+
+// ============================================================================
+//  SENKRONIZASYON
+// ============================================================================
+function pinAl(){ try { return localStorage.getItem(LS_PIN) || ""; } catch(e){ return ""; } }
+function durum(tip, yazi){ document.getElementById("nokta").className = "nokta " + tip; document.getElementById("durumYazi").textContent = yazi; }
+function saat(){ return new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); }
+async function uzakOku(){
+  const r = await fetch(WORKER_URL + "?t=" + Date.now(), { cache:"no-store", headers:{ "X-Pin": pinAl() } });
+  if (r.status === 401) { const e = new Error("pin"); e.pin = true; throw e; }
+  if (!r.ok) throw new Error("lecture " + r.status);
+  const d = await r.json();
+  return (d && Array.isArray(d.kayitlar)) ? d : bosVeri();
+}
+async function uzakYaz(d){
+  const r = await fetch(WORKER_URL, { method:"POST", headers:{ "Content-Type":"application/json", "X-Pin": pinAl() }, body: JSON.stringify(d) });
+  if (r.status === 401) { const e = new Error("pin"); e.pin = true; throw e; }
+  if (!r.ok) throw new Error("ecriture " + r.status);
+}
+let senkronda = false, tekrar = false, zamanlayici = null;
+async function senkron(){
+  if (!pinAl()) { pinSor(); return; }
+  if (senkronda) { tekrar = true; return; }
+  senkronda = true; durum("bekle", "Synchronisation…");
+  try {
+    const uzak = await uzakOku();
+    veri = birlestir(veri, uzak); duzenleVeri();
+    if (!ayni(veri, uzak)) await uzakYaz(veri);
+    yerelKaydet(); bekliyor(false);
+    durum("ok", "Synchronisé · " + saat()); ciz();
+  } catch (e) {
+    if (e.pin) { try { localStorage.removeItem(LS_PIN); } catch(_){} pinSor("PIN incorrect"); durum("hata", "PIN requis"); }
+    else durum("hata", bekliyorMu() ? "Hors ligne · modifications en attente sur cet appareil" : "Pas de connexion · données de cet appareil affichées");
+  } finally { senkronda = false; if (tekrar) { tekrar = false; senkron(); } }
+}
+function degisti(){
+  yerelKaydet(); bekliyor(true); ciz(); durum("bekle", "Enregistrement…");
+  clearTimeout(zamanlayici); zamanlayici = setTimeout(senkron, 700);
+}
+setInterval(() => { if (bekliyorMu() && !senkronda) senkron(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) senkron(); });
+window.addEventListener("online", senkron);
+
+function pinSor(hata){
+  document.getElementById("pinHata").textContent = hata || "";
+  document.getElementById("pinPerde").classList.add("acik");
+  setTimeout(() => document.getElementById("pinGiris").focus(), 50);
+}
+function pinGonder(){
+  const p = document.getElementById("pinGiris").value.trim(); if (!p) return;
+  try { localStorage.setItem(LS_PIN, p); } catch(e){}
+  document.getElementById("pinGiris").value = ""; document.getElementById("pinPerde").classList.remove("acik");
+  senkron();
+}
+function pinUnut(){
+  if (!confirm("Supprimer le PIN sur cet appareil ? Il faudra le saisir à nouveau.")) return;
+  try { localStorage.removeItem(LS_PIN); } catch(e){} pinSor();
+}
+
+// ============================================================================
+//  YARDIMCI
+// ============================================================================
+const para = new Intl.NumberFormat("fr-FR", { style:"currency", currency:"EUR" });
+function euro(v){ return para.format(Math.round(v*100)/100); }
+const kisa = new Intl.NumberFormat("fr-FR", { maximumFractionDigits:2 });
+function euroK(v){ return kisa.format(Math.round(v*100)/100) + " €"; }
+function sayiOku(s){
+  s = String(s||"").replace(/[€\s  ]/g, "");
+  if (!s) return NaN;
+  if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
+  else s = s.replace(",", ".");
+  return Number(s);
+}
+function sayiYaz(v){ return String(Math.round(v*100)/100).replace(".", ","); }
+function kacis(s){ return String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function ayYazi(a){ const [y,m] = a.split("-").map(Number); return AYLAR[m-1] + " " + y; }
+function aySonraki(a){ let [y,m] = a.split("-").map(Number); m++; if (m>12){m=1;y++;} return y + "-" + String(m).padStart(2,"0"); }
+function kisaTarih(t){ if (!t) return ""; const [y,m,d] = t.split("-").map(Number); return d + " " + AYK[m-1]; }
+function kayitAy(k){ return k.ay || (k.tarih ? k.tarih.slice(0,7) : ""); }
+
+function sezonlar(){ return veri.sezonlar.filter(s => !s.sil).sort((a,b) => String(a.ad).localeCompare(String(b.ad), "fr", { numeric:true })); }
+function kayitlar(){ return veri.kayitlar.filter(k => !k.sil && k.sezon === aktifSezon); }
+function tekKayit(tur){ return veri.kayitlar.find(k => k.id === aktifSezon + ":" + tur && !k.sil) || null; }
+function liste(tur){ return kayitlar().filter(k => k.tur === tur); }
+function deger(tur){ if (T[tur].tek) { const k = tekKayit(tur); return k ? k.tutar : 0; } return liste(tur).reduce((t,k) => t + k.tutar, 0); }
+
+
+// ============================================================================
+//  CIZIM
+// ============================================================================
+const HIZLI = [
+  ["kasa",      "Compter la caisse"],
+  ["yapilan",   "Mettre à jour le réalisé"],
+  ["yatirilan", "Dépôt en banque"],
+  ["cekilen",   "Retrait de monnaie"],
+  ["pmu",       "PMU → caisse"],
+  ["pmuVerdi",  "Caisse → PMU"],
+];
+function gunFarki(t){ if (!t) return null; const [y,m,d] = t.split("-").map(Number); return Math.round((new Date(bugun()+"T12:00") - new Date(y,m-1,d,12)) / 864e5); }
+function kacGun(t){ const g = gunFarki(t); if (g === null) return ""; return g <= 0 ? "aujourd'hui" : g === 1 ? "hier" : "il y a " + g + " jours"; }
+function sonHareket(tur){
+  return liste(tur).sort((a,b) => ((a.tarih||kayitAy(a)) + (a.t||0)) < ((b.tarih||kayitAy(b)) + (b.t||0)) ? -1 : 1).pop() || null;
+}
+
+function ciz(){
+  const ss = sezonlar();
+  if (ss.length && !ss.find(s => s.id === aktifSezon)) aktifSezon = ss[ss.length-1].id;
+  document.getElementById("sezonSec").innerHTML = ss.length
+    ? ss.map(s => `<option value="${s.id}" ${s.id===aktifSezon?"selected":""}>Saison ${kacis(s.ad)}</option>`).join("")
+    : `<option>Aucune saison</option>`;
+  yedekBilgiCiz();
+  if (!ss.length) {
+    const s = document.getElementById("sonuc"); s.className = "sonuc fis";
+    s.innerHTML = `<div><div class="etk">Bienvenue</div><div class="formul">Aucune saison. Ouvrez « Outils » en bas puis « Nouvelle saison ».</div></div>`;
+    for (const id of ["hizli","kartG","kartO","aylar"]) document.getElementById(id).innerHTML = "";
+    return;
+  }
+  const sz = ss.find(x => x.id === aktifSezon);
+
+  const gereken = GEREKEN.reduce((t,[op,k]) => t + (op==="−" ? -1 : 1) * deger(k), 0);
+  const olan    = OLAN.reduce((t,[op,k]) => t + (op==="−" ? -1 : 1) * deger(k), 0);
+  const fark = olan - gereken;
+
+  // --- fiabilite : le reel et le theorique doivent etre a jour le meme jour
+  const yK = tekKayit("yapilan"), kK = tekKayit("kasa");
+  let uyari = null;
+  if (!yK || !yK.tutar) uyari = { yazi:"Le « Réalisé cette année » n'est pas saisi (0 €) : l'écart affiché ne veut rien dire pour l'instant.", dugme:"Saisir le réalisé", fn:"tekAc('yapilan')" };
+  else if (!kK) uyari = { yazi:"La caisse n'a pas encore été comptée cette saison.", dugme:"Compter la caisse", fn:"sayimAc()" };
+  else if (Math.abs(gunFarki(yK.tarih) - gunFarki(kK.tarih)) > 2) uyari = { yazi:`Réalisé saisi le ${kisaTarih(yK.tarih)}, caisse comptée le ${kisaTarih(kK.tarih)} : pour un écart juste, mettez les deux à jour le même jour.`, dugme:"Compter maintenant", fn:"sayimAc()" };
+
+  let sinif, kelime;
+  if (uyari) { sinif = "verif"; kelime = ik("uyari") + "À VÉRIFIER"; }
+  else if (Math.abs(fark) < 0.005) { sinif = "tamam"; kelime = ik("tamam") + "OK"; }
+  else if (fark < 0) { sinif = "eksik"; kelime = ik("asagi") + "MANQUE"; }
+  else { sinif = "fazla"; kelime = ik("yukari") + "EXCÉDENT"; }
+  const s = document.getElementById("sonuc");
+  s.className = "sonuc fis " + sinif;
+  const tazeKutu = (tur, fn) => {
+    const k = tekKayit(tur), d = T[tur];
+    const g = k ? gunFarki(k.tarih) : null;
+    return `<button onclick="${fn}"><span>${ik(d.ik)}${tur==="kasa"?"Caisse comptée":"Réalisé cette année"}</span>
+      <b>${k ? euro(k.tutar) : "—"}</b><small class="${!k || g > 7 ? "eski" : ""}">${k ? kisaTarih(k.tarih) + " · " + kacGun(k.tarih) : "non saisi"}</small></button>`;
+  };
+  s.innerHTML = `
+    <div><div class="etk">${ik("terazi")}État de la caisse · saison ${kacis(sz.ad)}</div>
+      <div class="buyuk"><span class="tutar r">${fark>0.005?"+":fark<-0.005?"−":""}${euro(Math.abs(fark))}</span><span class="rozet">${kelime}</span></div>
+      <div class="formul r">Réel <b>${euro(olan)}</b><span class="op">−</span>Théorique <b>${euro(gereken)}</b></div></div>
+    <div class="taze">${tazeKutu("yapilan","tekAc('yapilan')")}${tazeKutu("kasa","sayimAc()")}</div>
+    ${uyari ? `<div class="uyari">${ik("uyari")}<span>${uyari.yazi}</span><button onclick="${uyari.fn}">${uyari.dugme}</button></div>` : ""}`;
+
+  // --- actions rapides
+  document.getElementById("hizli").innerHTML = HIZLI.map(([tur, ad]) => {
+    const d = T[tur]; let alt;
+    if (d.tek) { const k = tekKayit(tur); alt = k ? euro(k.tutar) + " · " + kisaTarih(k.tarih) : "pas encore saisi"; }
+    else { const k = sonHareket(tur); alt = k ? "dernier : " + euroK(k.tutar) + (k.tarih ? " · " + kisaTarih(k.tarih) : " · " + AYK[Number(kayitAy(k).slice(5))-1]) : "aucun mouvement"; }
+    const fn = d.tek ? `tekAc('${tur}')` : `yeniAc('${tur}', buAy())`;
+    return `<button onclick="${fn}" title="${kacis(d.acik)}">${ikRozet(d.ik, d.renk, d.zemin)}<b>${ad}</b><small>${alt}</small></button>`;
+  }).join("");
+
+  // --- calcul
+  const kalem = (op, tur) => {
+    const d = T[tur], v = deger(tur);
+    let alt;
+    if (d.tek) { const k = tekKayit(tur); alt = k ? "Mis à jour le " + kisaTarih(k.tarih) : "Non saisi — touchez"; }
+    else { const l = liste(tur); alt = l.length ? l.length + (l.length > 1 ? " mouvements" : " mouvement") : "Aucun mouvement"; }
+    const tik = d.tek ? `tekAc('${tur}')` : `yeniAc('${tur}', buAy())`;
+    const bos = d.tek && !tekKayit(tur);
+    return `<div class="kalem ${bos?"bos":""}" onclick="${tik}" title="${kacis(d.acik)}">
+      <span class="op">${op}</span>${ikRozet(d.ik, d.renk, d.zemin)}<span class="ad">${d.ad}</span><span class="d">${euro(v)}</span>
+      <span class="alt">${alt}</span><span class="ek">${d.tek ? "" : "+ ajouter"}</span></div>`;
+  };
+  document.getElementById("kartG").innerHTML = `<h2>${ik("liste")}Théorique</h2><div class="kAlt">ce qui devrait être là</div>` +
+    GEREKEN.map(([op,k]) => kalem(op,k)).join("") +
+    `<div class="toplamSat"><span>Total théorique</span><b>${euro(gereken)}</b></div>`;
+  document.getElementById("kartO").innerHTML = `<h2>${ik("cuzdan")}Réel</h2><div class="kAlt">ce qui est vraiment là</div>` +
+    OLAN.map(([op,k]) => kalem(op,k)).join("") +
+    `<div class="toplamSat"><span>Total réel</span><b>${euro(olan)}</b></div>`;
+
+  // --- mois : le plus récent en haut
+  const kay = kayitlar();
+  let son = buAy(); for (const k of kay) { const a = kayitAy(k); if (a > son) son = a; }
+  let ilk = sz.baslangic; for (const k of kay) { const a = kayitAy(k); if (a && a < ilk) ilk = a; }
+  const aylar = []; for (let a = ilk; a <= son; a = aySonraki(a)) aylar.push(a);
+  let h = `<div class="ayS bas"><div class="baslik">${ik("takvim")}Mois</div>${LISTE.map(t =>
+    `<div><span class="baslik"><span style="color:${T[t].renk};display:inline-flex">${ik(T[t].ik)}</span>${T[t].ad}</span><b>${euro(deger(t))}</b></div>`).join("")}</div>`;
+  for (const a of aylar.reverse()) {
+    const ayTop = kay.filter(k => LISTE.includes(k.tur) && kayitAy(k) === a).length;
+    h += `<div class="ayS ${a===buAy()?"buAy":""}"><div class="ayAd">${ayYazi(a)}<small>${ayTop ? ayTop + " mouv." : "—"}</small></div>`;
+    for (const t of LISTE) {
+      const l = kay.filter(k => k.tur === t && kayitAy(k) === a)
+                   .sort((x,y) => (x.tarih||"") < (y.tarih||"") ? -1 : (x.tarih||"") > (y.tarih||"") ? 1 : (x.t||0)-(y.t||0));
+      const top = l.reduce((s,k) => s + k.tutar, 0);
+      h += `<div class="hc ${l.length?"":"bosH"}" onclick="yeniAc('${t}','${a}')">` +
+        (l.length ? `<span class="etkMobil"><span style="color:${T[t].renk}">${ik(T[t].ik)}</span>${T[t].ad}</span>` : "") +
+        l.map(k => `<span class="cip ${t}" onclick="event.stopPropagation();kayitAc('${k.id}')">${k.tarih ? `<i title="jour">${Number(k.tarih.slice(8))}</i>` : ""}${euroK(k.tutar)}</span>`).join("") +
+        (l.length > 1 ? `<span class="hTop">= ${euroK(top)}</span>` : "") +
+        `<span class="arti">+</span></div>`;
+    }
+    h += `</div>`;
+  }
+  document.getElementById("aylar").innerHTML = h;
+}
+
+// ============================================================================
+//  GERI AL (bildirim)
+// ============================================================================
+let toastZaman = null;
+function toast(yazi, geriFn){
+  const t = document.getElementById("toast");
+  document.getElementById("toastYazi").textContent = yazi;
+  const b = document.getElementById("toastGeri");
+  b.style.display = geriFn ? "" : "none";
+  b.onclick = () => { t.classList.remove("acik"); if (geriFn) geriFn(); };
+  t.classList.add("acik");
+  clearTimeout(toastZaman); toastZaman = setTimeout(() => t.classList.remove("acik"), 8000);
+}
+function geriAl(k){ return () => { k.sil = false; k.t = simdi(); if (!veri.kayitlar.includes(k)) veri.kayitlar.push(k); degisti(); toast("Restauré."); }; }
+
+// ============================================================================
+//  DUZENLEME PENCERESI
+// ============================================================================
+let aktif = null;
+function ac({ baslik, aciklama, tutar="", ay="", gun="", tarihGoster=false, turGoster=false, tur="", silGoster=false }){
+  baslikYaz(baslik, tur || (aktif && aktif.tur) || "");
+  document.getElementById("duzAciklama").textContent = aciklama;
+  document.getElementById("duzTutar").value = tutar;
+  document.getElementById("duzAy").value = ay;
+  document.getElementById("duzGun").value = gun;
+  document.getElementById("tarihAlan").style.display = tarihGoster ? "" : "none";
+  document.getElementById("turAlan").style.display = turGoster ? "" : "none";
+  const sec = document.getElementById("duzTur");
+  sec.innerHTML = LISTE.map(t => `<option value="${t}" ${t===tur?"selected":""}>${T[t].ad}</option>`).join("");
+  sec.onchange = () => { document.getElementById("duzAciklama").textContent = T[sec.value].acik; baslikYaz(baslik, sec.value); turlarCiz(); };
+  turlarCiz();
+  document.getElementById("duzSil").style.display = silGoster ? "" : "none";
+  document.getElementById("duzHata").textContent = "";
+  document.getElementById("duzPerde").classList.add("acik");
+  setTimeout(() => { const i = document.getElementById("duzTutar"); i.focus(); i.select(); }, 50);
+}
+function turlarCiz(){
+  const sec = document.getElementById("duzTur");
+  document.getElementById("turlar").innerHTML = LISTE.map(t =>
+    `<button type="button" class="${t===sec.value?"aktif":""}" style="--secRenk:${T[t].renk}" onclick="turSec('${t}')">${ikRozet(T[t].ik, T[t].renk, T[t].zemin)}${T[t].ad}</button>`).join("");
+}
+function turSec(t){ const sec = document.getElementById("duzTur"); sec.value = t; sec.onchange(); }
+function gunSec(fark){
+  const d = new Date(); d.setDate(d.getDate() + fark);
+  document.getElementById("duzAy").value = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+  document.getElementById("duzGun").value = String(d.getDate());
+}
+function baslikYaz(baslik, tur){
+  const d = T[tur];
+  document.getElementById("duzBaslik").innerHTML = (d ? `<span style="color:${d.renk};display:inline-flex">${ik(d.ik)}</span>` : "") + kacis(baslik);
+}
+function kapat(){ document.getElementById("duzPerde").classList.remove("acik"); aktif = null; }
+function sezonVarMi(){ if (sezonlar().length) return true; alert("Créez d'abord une saison (Outils → « Nouvelle saison »)."); return false; }
+function tekAc(tur){
+  if (!sezonVarMi()) return;
+  if (tur === "kasa") return sayimAc();
+  const k = tekKayit(tur); aktif = { mod:"tek", tur };
+  ac({ baslik:T[tur].ad, aciklama:T[tur].acik + (k ? " · dernière mise à jour le " + kisaTarih(k.tarih) : ""), tutar:k ? sayiYaz(k.tutar) : "", silGoster:!!k, tur });
+}
+function yeniAc(tur, ay){
+  if (!sezonVarMi()) return;
+  aktif = { mod:"yeni" };
+  ac({ baslik:"Nouveau mouvement", aciklama:T[tur].acik, ay, gun: ay === buAy() ? String(new Date().getDate()) : "", tarihGoster:true, turGoster:true, tur });
+}
+function kayitAc(id){
+  const k = veri.kayitlar.find(x => x.id === id); if (!k || !T[k.tur]) return;
+  aktif = { mod:"kayit", id };
+  ac({ baslik:"Modifier le mouvement", aciklama:T[k.tur].acik, tutar:sayiYaz(k.tutar), ay:kayitAy(k), gun:k.tarih ? String(Number(k.tarih.slice(8))) : "", tarihGoster:true, turGoster:true, tur:k.tur, silGoster:true });
+}
+function duzKaydet(){
+  if (!aktif) return;
+  const hata = m => { document.getElementById("duzHata").textContent = m; };
+  const v = sayiOku(document.getElementById("duzTutar").value);
+  if (!isFinite(v)) return hata("Saisissez un montant valide. Ex. : 1 050 ou 388 288,69");
+  if (aktif.mod === "tek") {
+    const id = aktifSezon + ":" + aktif.tur;
+    veri.kayitlar = veri.kayitlar.filter(k => k.id !== id);
+    veri.kayitlar.push({ id, sezon:aktifSezon, tur:aktif.tur, tutar:v, tarih:bugun(), t:simdi(), sil:false });
+    kapat(); degisti(); return;
+  }
+  if (v === 0) return hata("Le montant ne peut pas être 0. Pour supprimer, appuyez sur Supprimer.");
+  const tur = document.getElementById("duzTur").value;
+  const ay = document.getElementById("duzAy").value;
+  if (!/^\d{4}-\d{2}$/.test(ay)) return hata("Choisissez un mois.");
+  let tarih = null;
+  const g = document.getElementById("duzGun").value.trim();
+  if (g) {
+    const d = Number(g), [y,m] = ay.split("-").map(Number), maks = new Date(y, m, 0).getDate();
+    if (!Number.isInteger(d) || d < 1 || d > maks) return hata(`Le jour doit être entre 1 et ${maks}.`);
+    tarih = ay + "-" + String(d).padStart(2,"0");
+  }
+  if (aktif.mod === "yeni") { veri.kayitlar.push({ id:yeniId(), sezon:aktifSezon, tur, tutar:v, ay, tarih, t:simdi(), sil:false }); kapat(); degisti(); toast(`${T[tur].ad} : ${euro(v)} enregistré.`); return; }
+  const k = veri.kayitlar.find(x => x.id === aktif.id); if (k) Object.assign(k, { tur, tutar:v, ay, tarih, t:simdi() });
+  kapat(); degisti();
+}
+function duzSil(){
+  if (!aktif) return;
+  const id = aktif.mod === "tek" ? aktifSezon + ":" + aktif.tur : aktif.id;
+  const k = veri.kayitlar.find(x => x.id === id); if (!k) return;
+  if (!confirm(`${T[k.tur] ? T[k.tur].ad : k.tur} · ${euro(k.tutar)}\n\nSupprimer ?`)) return;
+  k.sil = true; k.t = simdi(); kapat(); degisti();
+  toast(`Supprimé : ${T[k.tur] ? T[k.tur].ad : k.tur} ${euro(k.tutar)}`, geriAl(k));
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") { kapat(); sayimKapat(); } });
+
+// ============================================================================
+//  KASA SAYIMI  (montant libre + nombre de billets + nombre de rouleaux)
+// ============================================================================
+const BANKNOT = [200, 100, 50, 20, 10, 5];
+const RULO = [   // [anahtar, ad, bir rulonun degeri]
+  ["r200", "2 €",     50],
+  ["r100", "1 €",     25],
+  ["r50",  "50 cts",  20],
+  ["r20",  "20 cts",  8],
+  ["r10",  "10 cts",  4],
+  ["r5",   "5 cts",   2.5],
+  ["r2",   "2 cts",   1],
+  ["r1",   "1 ct",    0.5],
+];
+function sayimSatir(id, ad, alt){
+  return `<div class="sat" id="sy_${id}_kutu"><div class="ust2"><span class="ad">${ad}${alt ? `<small>${alt}</small>` : ""}</span><span class="ara" id="sy_${id}_ara">–</span></div>
+    <div class="adim"><button type="button" onclick="sayimAdim('${id}',-1)">−</button>
+    <input id="sy_${id}" inputmode="numeric" placeholder="0" autocomplete="off" oninput="sayimHesapla()">
+    <button type="button" onclick="sayimAdim('${id}',1)">+</button></div></div>`;
+}
+function sayimAdim(id, d){
+  const i = document.getElementById("sy_" + id);
+  const n = Math.max(0, (sayimAdet(id) || 0) + d);
+  i.value = n ? String(n) : ""; sayimHesapla();
+}
+function sayimAdet(id){ const v = sayiOku(document.getElementById("sy_" + id).value); return isFinite(v) ? v : 0; }
+function sayimHesapla(){
+  let top = 0;
+  const s = sayiOku(document.getElementById("sy_serbest").value); if (isFinite(s)) top += s;
+  const yaz = (id, deger) => {
+    const n = sayimAdet(id), el = document.getElementById("sy_" + id + "_ara");
+    el.textContent = n ? euro(n * deger) : "–";
+    document.getElementById("sy_" + id + "_kutu").classList.toggle("dolu", !!n);
+    top += n * deger;
+  };
+  for (const b of BANKNOT) yaz("b" + b, b);
+  for (const [id, , d] of RULO) yaz(id, d);
+  top = Math.round(top*100)/100;
+  document.getElementById("sy_toplam").textContent = euro(top);
+  const k = tekKayit("kasa"), o = document.getElementById("sy_onceki");
+  if (k) { const f = top - k.tutar; o.innerHTML = `Comptage précédent (${kisaTarih(k.tarih)}) : <b>${euro(k.tutar)}</b> · différence <b style="color:${f<-0.005?"var(--kir)":"var(--yes)"}">${f>0.005?"+":""}${euro(f)}</b>`; }
+  else o.textContent = "Premier comptage de la saison.";
+  return top;
+}
+function sayimAc(){
+  if (!sezonVarMi()) return;
+  document.getElementById("sy_banknot").innerHTML = BANKNOT.map(b => sayimSatir("b" + b, b + " €", "billet")).join("");
+  document.getElementById("sy_rulo").innerHTML = RULO.map(([id, ad, d]) => sayimSatir(id, ad, "= " + euroK(d))).join("");
+  const k = tekKayit("kasa");
+  const det = (k && k.detay) || {};
+  document.getElementById("sy_serbest").value = k ? (k.detay ? (det.serbest ? sayiYaz(det.serbest) : "") : sayiYaz(k.tutar)) : "";
+  for (const b of BANKNOT) document.getElementById("sy_b" + b).value = det["b" + b] || "";
+  for (const [id] of RULO) document.getElementById("sy_" + id).value = det[id] || "";
+  document.getElementById("sy_sil").style.display = k ? "" : "none";
+  document.getElementById("sy_hata").textContent = "";
+  sayimHesapla();
+  document.getElementById("sayimPerde").classList.add("acik");
+}
+function sayimKapat(){ document.getElementById("sayimPerde").classList.remove("acik"); }
+function sayimKaydet(){
+  const hata = m => { document.getElementById("sy_hata").textContent = m; };
+  const detay = {};
+  const s = document.getElementById("sy_serbest").value.trim();
+  if (s) { const v = sayiOku(s); if (!isFinite(v)) return hata("Montant libre invalide."); detay.serbest = v; }
+  for (const id of [...BANKNOT.map(b => "b" + b), ...RULO.map(r => r[0])]) {
+    const ham = document.getElementById("sy_" + id).value.trim(); if (!ham) continue;
+    const n = sayiOku(ham);
+    if (!Number.isInteger(n) || n < 0) return hata("Les nombres doivent être entiers (0, 1, 2…).");
+    if (n) detay[id] = n;
+  }
+  const tutar = sayimHesapla();
+  const id = aktifSezon + ":kasa";
+  veri.kayitlar = veri.kayitlar.filter(k => k.id !== id);
+  veri.kayitlar.push({ id, sezon:aktifSezon, tur:"kasa", tutar, detay, tarih:bugun(), t:simdi(), sil:false });
+  sayimKapat(); degisti(); toast(`Caisse comptée : ${euro(tutar)}`);
+}
+function sayimSil(){
+  const k = tekKayit("kasa"); if (!k) return;
+  if (!confirm(`Supprimer le comptage de caisse (${euro(k.tutar)}) ?`)) return;
+  k.sil = true; k.t = simdi(); sayimKapat(); degisti();
+  toast(`Comptage supprimé (${euro(k.tutar)})`, geriAl(k));
+}
+
+// ============================================================================
+//  SEZON / YEDEK
+// ============================================================================
+function sezonDegis(id){ aktifSezon = id; try { localStorage.setItem(LS_SEZON, id); } catch(e){} ciz(); }
+function yeniSezon(){
+  const eski = sezonlar().find(s => s.id === aktifSezon);
+  const d = new Date(); const y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear()-1;
+  const ad = prompt("Nom de la nouvelle saison :", `${y}-${y+1}`); if (!ad) return;
+  let devir = NaN;
+  if (eski) {
+    const nak = deger("kasa");
+    const c = prompt(`« Reste de l'an dernier » (espèces en caisse au début de l'année)\n\nComptage ${eski.ad} : en caisse ${euro(nak)}\n\nVous pouvez modifier le montant.`, nak ? sayiYaz(nak) : "");
+    if (c === null) return;
+    devir = sayiOku(c);
+  }
+  const yb = (String(ad).match(/(19|20)\d\d/) || [String(y)])[0];   // saison ismindeki ilk yil
+  const s = { id:yeniId(), ad, baslangic:`${yb}-09`, t:simdi(), sil:false };
+  veri.sezonlar.push(s); sezonDegis(s.id);
+  if (isFinite(devir)) veri.kayitlar.push({ id:s.id + ":gecen", sezon:s.id, tur:"gecen", tutar:devir, tarih:bugun(), t:simdi(), sil:false });
+  degisti();
+}
+function indir(ad, icerik, tip){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([icerik], { type:tip }));
+  a.download = ad; document.body.appendChild(a); a.click(); a.remove();
+}
+function csvIndir(){
+  const sz = sezonlar().find(s => s.id === aktifSezon);
+  const satir = [["Type","Mois","Jour","Montant"]];
+  for (const tur of Object.keys(T)) {
+    if (T[tur].tek) { const k = tekKayit(tur); if (k) satir.push([T[tur].ad, "", k.tarih || "", sayiYaz(k.tutar)]); continue; }
+    for (const k of liste(tur).sort((a,b) => (kayitAy(a)+(a.tarih||"")) < (kayitAy(b)+(b.tarih||"")) ? -1 : 1))
+      satir.push([T[tur].ad, kayitAy(k), k.tarih ? Number(k.tarih.slice(8)) : "", sayiYaz(k.tutar)]);
+  }
+  const csv = "﻿" + satir.map(x => x.map(c => `"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  indir(`caisse_${sz ? sz.ad : "saison"}.csv`, csv, "text/csv;charset=utf-8");
+}
+function yedekIndir(){ indir(`caisse_sauvegarde_${bugun()}.json`, JSON.stringify(veri, null, 1), "application/json"); try { localStorage.setItem("kasaSonYedek", bugun()); } catch(e){} yedekBilgiCiz(); }
+function yedekYukle(inp){
+  const f = inp.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!d || !Array.isArray(d.kayitlar)) throw 0;
+      if (!confirm(`${d.kayitlar.length} enregistrements trouvés. Les fusionner avec les données actuelles ? (Rien n'est supprimé)`)) return;
+      veri = birlestir(veri, d); duzenleVeri(); degisti();
+    } catch(e) { alert("Impossible de lire le fichier."); }
+    inp.value = "";
+  };
+  rd.readAsText(f);
+}
+
+
+const LS_YEDEK = "kasaSonYedek";
+function yedekBilgiCiz(){
+  let t = ""; try { t = localStorage.getItem(LS_YEDEK) || ""; } catch(e){}
+  const el = document.getElementById("yedekBilgi"); if (!el) return;
+  const g = t ? gunFarki(t) : null;
+  el.className = "yedekBilgi" + (!t || g > 30 ? " eski" : "");
+  el.textContent = t ? `Dernière sauvegarde téléchargée sur cet appareil : ${kisaTarih(t)} ${t.slice(0,4)} (${kacGun(t)})` : "Aucune sauvegarde téléchargée sur cet appareil pour l'instant.";
+}
+
+// ============================================================================
+//  BASLAT
+// ============================================================================
+if (duzenleVeri()) { yerelKaydet(); bekliyor(true); }
+ciz();
+durum("", "Connexion…");
+senkron();
+</script>
+</body>
+</html>
